@@ -2,31 +2,41 @@
   command = "node prerender.js"
   publish = "."
 
+# Security and privacy headers for every page
 [[headers]]
   for = "/*"
   [headers.values]
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+
+# Keep the CMS and form-thanks page out of search results
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/thank-you.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+
+# Cache static assets (images, fonts) for a year; HTML/JSON stay fresh
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 
 [[redirects]]
   from = "/admin"
   to = "/admin/"
   status = 301
 
+# /blog -> blog listing page. Unknown /blog/... URLs now return the real 404 page.
 [[redirects]]
   from = "/blog"
   to = "/blog.html"
   status = 200
   force = true
-
-[[redirects]]
-  from = "/blog.html"
-  to = "/blog.html"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/blog/*"
-  to = "/blog.html"
-  status = 200

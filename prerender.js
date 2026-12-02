@@ -23,6 +23,8 @@ const vm = require('vm');
 const ROOT = __dirname;
 const DRY = process.argv.includes('--dry');
 const SITE = 'https://www.synnera.com';
+// Pages that are not part of the site content (not prerendered, not in the sitemap)
+const NON_PAGES = ['404.html', 'thank-you.html'];
 const APP_SRC = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
 
 const readJson = rel => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -128,11 +130,28 @@ function blogShell(post, articleJson) {
 function listHtmlFiles() {
   const files = [];
   fs.readdirSync(ROOT).forEach(f => {
-    if (f.endsWith('.html') && f !== '404.html') files.push(f);
+    if (f.endsWith('.html') && !NON_PAGES.includes(f)) files.push(f);
   });
   const blogDir = path.join(ROOT, 'blog');
   if (fs.existsSync(blogDir)) fs.readdirSync(blogDir).forEach(f => { if (f.endsWith('.html')) files.push('blog/' + f); });
   return files;
+}
+
+
+/** Rebuild sitemap.xml from the real pages + blog posts (lastmod only where it is known) */
+function writeSitemap(posts) {
+  const dates = {};
+  posts.forEach(p => { if (p.slug) dates['blog/' + p.slug + '.html'] = String(p.modified || p.date || '').slice(0, 10); });
+  const rank = f => (f === 'index.html' ? 0 : f.startsWith('blog/') ? 2 : f === 'blog.html' ? 1.5 : 1);
+  const pages = listHtmlFiles().sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const urls = pages.map(f => {
+    const loc = f === 'index.html' ? SITE + '/' : SITE + '/' + f;
+    const lm = /^\d{4}-\d{2}-\d{2}$/.test(dates[f] || '') ? '\n    <lastmod>' + dates[f] + '</lastmod>' : '';
+    return '  <url>\n    <loc>' + loc + '</loc>' + lm + '\n  </url>';
+  });
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
+  if (!DRY) fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), xml);
+  console.log((DRY ? '[dry] would write' : 'wrote') + ' sitemap.xml with ' + urls.length + ' URLs');
 }
 
 async function main() {
@@ -169,6 +188,8 @@ async function main() {
     console.log((DRY ? '[dry] ' : 'rendered  ') + rel.padEnd(52) + (h1 ? 'H1: ' + h1.replace(/<[^>]+>/g, '').slice(0, 60) : 'NO H1 FOUND'));
     stats.rendered++;
   }
+
+  writeSitemap(posts);
 
   console.log(`\nPrerender done: ${stats.rendered} pages rendered, ${stats.created} blog pages created, ${stats.skipped} skipped.`);
 }
