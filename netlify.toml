@@ -1,4 +1,5 @@
 [build]
+  command = "node prerender.js"
   publish = "."
 
 [[headers]]

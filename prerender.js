@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+/**
+ * Synnera prerender (build-time server-side rendering)
+ * ----------------------------------------------------
+ * Runs during the Netlify build (see netlify.toml). It executes the site's own
+ * app.js against content/site.json and content/blog/posts.json, then writes the
+ * finished HTML (header, H1, text, products, FAQ, footer, blog articles, JSON-LD)
+ * straight into each page. Google, Bing and AI crawlers now receive real content
+ * without having to run JavaScript.
+ *
+ * - No dependencies. Needs Node 18+ (Netlify default is fine).
+ * - Source files in Git stay as small "shell" pages; only the deployed copy is filled in.
+ * - Safe to run more than once (it replaces the previous output).
+ * - Blog posts added in the CMS get their own blog/<slug>.html file automatically.
+ *
+ * Usage:   node prerender.js          (writes files in place)
+ *          node prerender.js --dry    (only reports what it would do)
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = __dirname;
+const DRY = process.argv.includes('--dry');
+const SITE = 'https://www.synnera.com';
+const APP_SRC = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+
+const readJson = rel => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+const escAttr = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/** Run app.js in a sandbox with a tiny fake browser and return { html, ld } */
+async function renderRoute(urlPath) {
+  let html = null;
+  const ld = {}; // id -> element object created by setJsonLd
+  const appEl = { set innerHTML(v) { html = v; }, get innerHTML() { return html || ''; } };
+
+  const document = {
+    documentElement: { style: { setProperty() {} } },
+    head: { appendChild(el) { if (el && el.id) ld[el.id] = el; } },
+    body: { appendChild() {} },
+    getElementById(id) { return id === 'app' ? appEl : (ld[id] || null); },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    createElement() { return {}; },
+    addEventListener() {},
+    removeEventListener() {}
+  };
+
+  const fetch = async url => {
+    const file = path.join(ROOT, String(url).split('?')[0]);
+    if (!fs.existsSync(file)) return { ok: false, json: async () => ({}) };
+    const text = fs.readFileSync(file, 'utf8');
+    return { ok: true, json: async () => JSON.parse(text) };
+  };
+
+  const sandbox = { document, location: { pathname: urlPath }, fetch, console, setTimeout, clearTimeout };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(APP_SRC, sandbox, { filename: 'app.js' });
+
+  // app.js renders asynchronously; wait until it has written into #app (max ~5s)
+  for (let i = 0; i < 500 && html === null; i++) await new Promise(r => setTimeout(r, 10));
+  if (html === null) throw new Error('Timed out rendering ' + urlPath);
+  if (html.includes('class="error"')) throw new Error('app.js could not load content for ' + urlPath);
+
+  const ldOut = {};
+  Object.keys(ld).forEach(id => { ldOut[id] = ld[id].textContent; });
+  return { html, ld: ldOut };
+}
+
+/** Put rendered HTML into <div id="app"> and add/update JSON-LD scripts in <head> */
+function inject(source, rendered) {
+  const appRe = /<div id="app">[\s\S]*<\/div>(\s*)<script src="\/app\.js">/;
+  if (!appRe.test(source)) return null;
+  let out = source.replace(appRe, (m, ws) => '<div id="app">' + rendered.html + '</div>' + ws + '<script src="/app.js">');
+
+  for (const [id, json] of Object.entries(rendered.ld)) {
+    const tagRe = new RegExp('<script type="application/ld\\+json" id="' + id + '">[\\s\\S]*?</script>');
+    const tag = '<script type="application/ld+json" id="' + id + '">' + json + '</script>';
+    if (tagRe.test(out)) out = out.replace(tagRe, () => tag);
+    else out = out.replace('</head>', () => '  ' + tag + '\n</head>');
+  }
+  return out;
+}
+
+/** Page shell for a CMS blog post that has no blog/<slug>.html yet */
+function blogShell(post, articleJson) {
+  const url = SITE + '/blog/' + post.slug + '.html';
+  const title = escAttr(post.title + ' | Synnera');
+  const desc = escAttr(post.description);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#330066">
+  <title>${title}</title>
+  <meta name="description" content="${desc}">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="${url}">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${desc}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Synnera">
+  <meta property="og:image" content="${SITE}/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${desc}">
+  <meta name="twitter:image" content="${SITE}/assets/og-image.jpg">
+  <link rel="icon" type="image/svg+xml" href="/assets/synnera-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json" id="ld-article">${articleJson || '{}'}</script>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
+`;
+}
+
+function listHtmlFiles() {
+  const files = [];
+  fs.readdirSync(ROOT).forEach(f => {
+    if (f.endsWith('.html') && f !== '404.html') files.push(f);
+  });
+  const blogDir = path.join(ROOT, 'blog');
+  if (fs.existsSync(blogDir)) fs.readdirSync(blogDir).forEach(f => { if (f.endsWith('.html')) files.push('blog/' + f); });
+  return files;
+}
+
+async function main() {
+  const stats = { rendered: 0, created: 0, skipped: 0 };
+
+  // 1) Create missing blog post pages (posts added via the CMS)
+  let posts = [];
+  try { const j = readJson('content/blog/posts.json'); posts = Array.isArray(j) ? j : (j.posts || []); } catch (e) { /* no blog */ }
+  for (const post of posts) {
+    if (!post.slug) continue;
+    const rel = 'blog/' + post.slug + '.html';
+    const full = path.join(ROOT, rel);
+    if (fs.existsSync(full)) continue;
+    const r = await renderRoute('/' + rel);
+    if (!DRY) {
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, blogShell(post, r.ld['ld-article']));
+    }
+    console.log((DRY ? '[dry] would create ' : 'created   ') + rel);
+    stats.created++;
+  }
+
+  // 2) Prerender every page
+  for (const rel of listHtmlFiles()) {
+    const full = path.join(ROOT, rel);
+    const source = fs.readFileSync(full, 'utf8');
+    if (!source.includes('<script src="/app.js">')) { stats.skipped++; continue; }
+    const urlPath = rel === 'index.html' ? '/' : '/' + rel;
+    const rendered = await renderRoute(urlPath);
+    const out = inject(source, rendered);
+    if (!out) { stats.skipped++; console.warn('skipped   ' + rel + ' (no <div id="app"> shell found)'); continue; }
+    if (!DRY) fs.writeFileSync(full, out);
+    const h1 = (rendered.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1];
+    console.log((DRY ? '[dry] ' : 'rendered  ') + rel.padEnd(52) + (h1 ? 'H1: ' + h1.replace(/<[^>]+>/g, '').slice(0, 60) : 'NO H1 FOUND'));
+    stats.rendered++;
+  }
+
+  console.log(`\nPrerender done: ${stats.rendered} pages rendered, ${stats.created} blog pages created, ${stats.skipped} skipped.`);
+}
+
+main().catch(err => { console.error('Prerender failed:', err); process.exit(1); });
