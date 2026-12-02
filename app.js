@@ -51,15 +51,21 @@ const SOCIAL_ICONS = {
   youtube: '/assets/uploads/youtube.png',
   instagram: '/assets/uploads/instagram.png',
   facebook: '/assets/uploads/communication.png',
-  whatsapp: '/assets/uploads/whatsapp.png'
+  whatsapp: '/assets/uploads/whatsapp.png',
+  x: '/assets/uploads/x.svg',
+  website: '/assets/uploads/world-wide-web.png'
 };
+
+// Accept common alternative names typed in the CMS
+const SOCIAL_ALIASES = { twitter: 'x', fb: 'facebook', google: 'maps', gbp: 'maps', map: 'maps', insta: 'instagram', web: 'website', globe: 'website' };
 
 function footer(d) {
   const socialLinks = (d.footer.socialLinks || []).map(link => {
-    const src = SOCIAL_ICONS[link.icon];
+    const key = String(link.icon || '').trim().toLowerCase();
+    const src = SOCIAL_ICONS[SOCIAL_ALIASES[key] || key];
     const inner = src
-      ? `<img src="${src}" width="22" height="22" alt="${esc(link.name)}" loading="lazy">`
-      : esc(link.icon === 'x' ? 'X' : link.icon);
+      ? `<img src="${src}" width="32" height="32" alt="" loading="lazy">`
+      : `<span class="social-text">${esc(link.name)}</span>`;
     return `<a href="${esc(link.url)}" aria-label="${esc(link.name)}" rel="noopener noreferrer" target="_blank" title="${esc(link.name)}">${inner}</a>`;
   }).join('');
 
