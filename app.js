@@ -255,7 +255,7 @@ function renderWhy(d) {
 }
 
 function renderContact(d) {
-  return `<main>${pageIntro(d.contact.eyebrow, d.contact.title, d.contact.body)}<section class="contact"><div class="container contact-grid"><div><div class="eyebrow">${esc(d.contact.eyebrow)}</div><h2>${esc(d.contact.formTitle)}</h2><form class="contact-form"><div class="form-group"><label for="name">Name</label><input id="name" type="text" name="name" required></div><div class="form-group"><label for="email">Email</label><input id="email" type="email" name="email" required></div><div class="form-group"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div><button class="btn btn-primary" type="submit">Send enquiry</button></form></div><div class="contact-card"><p><strong>Email:</strong> <a href="mailto:${esc(d.brand.email)}">${esc(d.brand.email)}</a></p><p><strong>Phone:</strong> <a href="tel:${esc(tel(d.brand.phone))}">${esc(d.brand.phone)}</a></p><p><strong>Address:</strong> ${esc(d.brand.address)}</p></div></div></section></main>`;
+  return `<main>${pageIntro(d.contact.eyebrow, d.contact.title, d.contact.body)}<section class="contact"><div class="container contact-grid"><div><div class="eyebrow">${esc(d.contact.eyebrow)}</div><h2>${esc(d.contact.formTitle)}</h2><form class="contact-form" name="contact" method="POST" action="/thank-you.html" data-netlify="true" netlify-honeypot="bot-field" data-success="${esc(d.contact.successMessage || 'Thank you. Your enquiry has been received.')}"><input type="hidden" name="form-name" value="contact"><p hidden><label>Do not fill this in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p><div class="form-group"><label for="name">Name</label><input id="name" type="text" name="name" autocomplete="name" required></div><div class="form-group"><label for="email">Email</label><input id="email" type="email" name="email" autocomplete="email" required></div><div class="form-group"><label for="phone">Phone / WhatsApp (optional)</label><input id="phone" type="tel" name="phone" autocomplete="tel"></div><div class="form-group"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div><button class="btn btn-primary" type="submit">Send enquiry</button><p class="form-status" role="status" aria-live="polite"></p></form></div><div class="contact-card"><p><strong>Email:</strong> <a href="mailto:${esc(d.brand.email)}">${esc(d.brand.email)}</a></p><p><strong>Phone:</strong> <a href="tel:${esc(tel(d.brand.phone))}">${esc(d.brand.phone)}</a></p><p><strong>Address:</strong> ${esc(d.brand.address)}</p></div></div></section></main>`;
 }
 
 function renderFaq(d) {
@@ -341,6 +341,30 @@ async function render(d) {
   if (activePage === 'home' && d.faq && d.faq.items) setJsonLd('ld-faq', faqSchema(d.faq.items));
   if (activePage === 'hotel' && d.hotelFaq && d.hotelFaq.items && d.hotelFaq.items.length) setJsonLd('ld-faq', faqSchema(d.hotelFaq.items));
   if (activePage === 'gallery') { setJsonLd('ld-gallery', gallerySchema(d)); setupGallery(d); }
+
+  const contactForm = document.querySelector('.contact-form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const status = contactForm.querySelector('.form-status');
+      const button = contactForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = 'Sending...';
+      try {
+        const body = new URLSearchParams(new FormData(contactForm)).toString();
+        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        contactForm.reset();
+        status.textContent = contactForm.dataset.success;
+        status.style.color = '#1a7f37';
+      } catch (err) {
+        status.textContent = 'Sorry, we could not send your enquiry. Please call or WhatsApp us, or email us directly.';
+        status.style.color = '#b42318';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
 
   const menu = document.querySelector('.menu');
   const links = document.querySelector('.nav-links');
