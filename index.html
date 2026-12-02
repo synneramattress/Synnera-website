@@ -69,9 +69,17 @@
 <body>
   <div id="app"><div class="loading"><span></span><span></span><span></span></div></div>
   <script src="/app.js"></script>
-  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   <script>
-    if (window.netlifyIdentity) window.netlifyIdentity.on('login', function () { document.location.href = '/admin/'; });
+    // Netlify Identity is only needed when someone opens a CMS invite/recovery link,
+    // so it is not loaded for normal visitors (faster page, better Core Web Vitals).
+    if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) {
+      var s = document.createElement('script');
+      s.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
+      s.onload = function () {
+        window.netlifyIdentity.on('login', function () { document.location.href = '/admin/'; });
+      };
+      document.body.appendChild(s);
+    }
   </script>
 </body>
 </html>
