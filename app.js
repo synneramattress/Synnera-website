@@ -206,9 +206,13 @@ function gallerySchema(d) {
   };
 }
 
+const SITE_ORIGIN = 'https://www.synnera.com';
+const ORG_ID = SITE_ORIGIN + '/#organization';
+const absUrl = u => (u && u.startsWith('/') ? SITE_ORIGIN + u : u);
+
 function articleSchema(post) {
-  const url = `https://www.synnera.com/blog/${post.slug}.html`;
-  const org = { '@type': 'Organization', name: 'Synnera Mattress LLP', url: 'https://www.synnera.com/' };
+  const url = `${SITE_ORIGIN}/blog/${post.slug}.html`;
+  const org = { '@type': 'Organization', '@id': ORG_ID, name: 'Synnera Mattress LLP', url: SITE_ORIGIN + '/' };
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -216,10 +220,32 @@ function articleSchema(post) {
     description: post.description,
     datePublished: post.date,
     dateModified: post.modified || post.date,
+    inLanguage: 'en-IN',
     author: org,
-    publisher: { ...org, logo: { '@type': 'ImageObject', url: 'https://www.synnera.com/assets/synnera-logo.png' } },
+    publisher: { ...org, logo: { '@type': 'ImageObject', url: SITE_ORIGIN + '/assets/synnera-logo.png', width: 1536, height: 380 } },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-    image: ['https://www.synnera.com/assets/og-image.jpg']
+    image: [SITE_ORIGIN + '/assets/og-image.jpg']
+  };
+}
+
+function productsSchema(d) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Synnera mattress range',
+    itemListElement: d.products.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Product',
+        name: p.title,
+        description: p.description,
+        category: p.category,
+        image: absUrl(p.image),
+        brand: { '@type': 'Brand', name: 'Synnera' },
+        manufacturer: { '@id': ORG_ID }
+      }
+    }))
   };
 }
 
@@ -347,6 +373,7 @@ async function render(d) {
   if (activePage === 'home' && d.faq && d.faq.items) setJsonLd('ld-faq', faqSchema(d.faq.items));
   if (activePage === 'hotel' && d.hotelFaq && d.hotelFaq.items && d.hotelFaq.items.length) setJsonLd('ld-faq', faqSchema(d.hotelFaq.items));
   if (activePage === 'gallery') { setJsonLd('ld-gallery', gallerySchema(d)); setupGallery(d); }
+  if (activePage === 'products' && d.products && d.products.length) setJsonLd('ld-products', productsSchema(d));
 
   const contactForm = document.querySelector('.contact-form');
   if (contactForm) {
