@@ -71,3 +71,5 @@
 .lightbox img{max-width:100%;max-height:80vh;border-radius:12px;object-fit:contain}
 .lightbox figcaption{color:var(--white);text-align:center}
 .lightbox-close{position:absolute;top:14px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:var(--white);color:var(--purple);font-size:1.8rem;line-height:1;cursor:pointer}
+
+.form-status{margin:14px 0 0;font-weight:600}.page-intro .container .btn{margin-top:8px}
