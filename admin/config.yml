@@ -97,6 +97,24 @@ collections:
                 field: {label: "Feature", name: "feature", widget: "string"}
               - {label: "Product Image", name: "image", widget: "image"}
               - {label: "Product Image Alt Text", name: "imageAlt", widget: "string", required: false, hint: "e.g. Synnera pocket spring mattress made in Rajkot"}
+              - {label: "Page URL Slug", name: "slug", widget: "string", required: false, hint: "Optional. Leave empty to use the product name, e.g. pocket-spring-mattresses"}
+              - {label: "Detailed Description", name: "details", widget: "text", required: false, hint: "Shown on the product page. Separate paragraphs with a blank line."}
+              - label: "Specifications"
+                name: "specs"
+                widget: "list"
+                required: false
+                fields:
+                  - {label: "Label", name: "label", widget: "string", hint: "e.g. Thickness"}
+                  - {label: "Value", name: "value", widget: "string", hint: "e.g. 8 inch"}
+              - label: "FAQs"
+                name: "faqs"
+                widget: "list"
+                required: false
+                fields:
+                  - {label: "Question", name: "question", widget: "string"}
+                  - {label: "Answer", name: "answer", widget: "text"}
+              - {label: "SEO Title", name: "metaTitle", widget: "string", required: false, hint: "Optional. About 55 characters"}
+              - {label: "SEO Description", name: "metaDescription", widget: "text", required: false, hint: "Optional. Up to 155 characters"}
 
           - label: "Manufacturing"
             name: "manufacturing"
