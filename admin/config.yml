@@ -58,6 +58,7 @@ collections:
               - {label: "Primary Button", name: "ctaPrimary", widget: "string"}
               - {label: "Secondary Button", name: "ctaSecondary", widget: "string"}
               - {label: "Hero Image", name: "heroImage", widget: "image"}
+              - {label: "Hero Image Alt Text", name: "heroImageAlt", widget: "string", required: false, hint: "Describe the image for Google and screen readers"}
 
           - label: "About"
             name: "about"
@@ -73,6 +74,7 @@ collections:
                   - {label: "Value", name: "value", widget: "string"}
                   - {label: "Label", name: "label", widget: "string"}
               - {label: "Image", name: "image", widget: "image"}
+              - {label: "Image Alt Text", name: "imageAlt", widget: "string", required: false, hint: "Describe the image for Google and screen readers"}
 
           - label: "Products Introduction"
             name: "productsIntro"
@@ -94,6 +96,7 @@ collections:
                 widget: "list"
                 field: {label: "Feature", name: "feature", widget: "string"}
               - {label: "Product Image", name: "image", widget: "image"}
+              - {label: "Product Image Alt Text", name: "imageAlt", widget: "string", required: false, hint: "e.g. Synnera pocket spring mattress made in Rajkot"}
 
           - label: "Manufacturing"
             name: "manufacturing"
@@ -110,6 +113,7 @@ collections:
                   - {label: "Title", name: "title", widget: "string"}
                   - {label: "Text", name: "text", widget: "text"}
               - {label: "Factory Image", name: "image", widget: "image"}
+              - {label: "Factory Image Alt Text", name: "imageAlt", widget: "string", required: false, hint: "Describe the factory photo"}
 
           - label: "B2B Capabilities"
             name: "capabilities"
