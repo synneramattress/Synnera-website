@@ -34,15 +34,15 @@ const nav = current => `
   <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-navigation"><span></span><span></span><span></span></button>
   <nav class="nav-links" id="site-navigation" aria-label="Primary navigation">
     <a class="${current === 'home' ? 'active' : ''}" href="/">Home</a>
-    <a class="${current === 'about' ? 'active' : ''}" href="/about.html">About</a>
-    <a class="${current === 'products' ? 'active' : ''}" href="/products.html">Products</a>
-    <a class="${current === 'hotel' ? 'active' : ''}" href="/hotel-mattresses.html">Hotel Mattresses</a>
-    <a class="${current === 'manufacturing' ? 'active' : ''}" href="/manufacturing.html">Manufacturing</a>
-    <a class="${current === 'gallery' ? 'active' : ''}" href="/gallery.html">Gallery</a>
-    <a class="${current === 'b2b' ? 'active' : ''}" href="/b2b.html">B2B</a>
-    <a class="${current === 'why' ? 'active' : ''}" href="/why-synnera.html">Why Synnera</a>
-    <a class="${current === 'blog' ? 'active' : ''}" href="/blog.html">Blog</a>
-    <a class="nav-cta ${current === 'contact' ? 'active' : ''}" href="/contact.html">Contact</a>
+    <a class="${current === 'about' ? 'active' : ''}" href="/about">About</a>
+    <a class="${current === 'products' ? 'active' : ''}" href="/products">Products</a>
+    <a class="${current === 'hotel' ? 'active' : ''}" href="/hotel-mattresses">Hotel Mattresses</a>
+    <a class="${current === 'manufacturing' ? 'active' : ''}" href="/manufacturing">Manufacturing</a>
+    <a class="${current === 'gallery' ? 'active' : ''}" href="/gallery">Gallery</a>
+    <a class="${current === 'b2b' ? 'active' : ''}" href="/b2b">B2B</a>
+    <a class="${current === 'why' ? 'active' : ''}" href="/why-synnera">Why Synnera</a>
+    <a class="${current === 'blog' ? 'active' : ''}" href="/blog">Blog</a>
+    <a class="nav-cta ${current === 'contact' ? 'active' : ''}" href="/contact">Contact</a>
   </nav>
 </div></header>`;
 
@@ -72,7 +72,7 @@ function footer(d) {
   const b = d.brand;
   const phoneDigits = String(b.phone || '').replace(/[^\d]/g, '');
   const telHref = phoneDigits ? '+' + (phoneDigits.startsWith('91') ? phoneDigits : '91' + phoneDigits) : '';
-  const hours = b.hours || 'Mon–Sun 9 am – 6 pm (Wednesday closed)';
+  const hours = b.hours || 'Mon–Tue, Thu–Sun 9 am – 6 pm (Wednesday closed)';
 
   return `<footer><div class="container">
     <div class="footer-grid">
@@ -83,18 +83,18 @@ function footer(d) {
       </div>
       <nav class="footer-col" aria-label="Products and services">
         <h3>Products</h3>
-        <a href="/products.html">All Mattresses</a>
-        <a href="/hotel-mattresses.html">Hotel Mattresses</a>
-        <a href="/b2b.html">OEM &amp; Private Label</a>
-        <a href="/manufacturing.html">Manufacturing</a>
+        <a href="/products">All Mattresses</a>
+        <a href="/hotel-mattresses">Hotel Mattresses</a>
+        <a href="/b2b">OEM &amp; Private Label</a>
+        <a href="/manufacturing">Manufacturing</a>
       </nav>
       <nav class="footer-col" aria-label="Company">
         <h3>Company</h3>
-        <a href="/about.html">About Synnera</a>
-        <a href="/why-synnera.html">Why Synnera</a>
-        <a href="/gallery.html">Gallery</a>
-        <a href="/blog.html">Blog</a>
-        <a href="/contact.html">Contact</a>
+        <a href="/about">About Synnera</a>
+        <a href="/why-synnera">Why Synnera</a>
+        <a href="/gallery">Gallery</a>
+        <a href="/blog">Blog</a>
+        <a href="/contact">Contact</a>
       </nav>
       <address class="footer-col footer-contact">
         <h3>Visit or call us</h3>
@@ -162,7 +162,7 @@ function whatsappLink(productName, phone) {
 }
 
 function renderHome(d) {
-  return `<main><section class="hero"><div class="container hero-grid"><div><div class="eyebrow">${esc(d.home.eyebrow)}</div><h1>${esc(d.home.headline)}</h1><h2>${esc(d.home.subheadline)}</h2><p>${esc(d.home.body)}</p><div class="hero-cta"><a class="btn btn-primary" href="/products.html">${esc(d.home.ctaPrimary)}</a><a class="btn btn-secondary" href="/contact.html">${esc(d.home.ctaSecondary)}</a></div></div><div class="hero-visual"><img src="${esc(d.home.heroImage)}" alt="${esc(d.home.heroImageAlt || (d.home.headline + ' – Synnera Mattress LLP'))}" fetchpriority="high"></div></div></section></main>`;
+  return `<main><section class="hero"><div class="container hero-grid"><div><div class="eyebrow">${esc(d.home.eyebrow)}</div><h1>${esc(d.home.headline)}</h1><h2>${esc(d.home.subheadline)}</h2><p>${esc(d.home.body)}</p><div class="hero-cta"><a class="btn btn-primary" href="/products">${esc(d.home.ctaPrimary)}</a><a class="btn btn-secondary" href="/contact">${esc(d.home.ctaSecondary)}</a></div></div><div class="hero-visual"><img src="${esc(d.home.heroImage)}" alt="${esc(d.home.heroImageAlt || (d.home.headline + ' – Synnera Mattress LLP'))}" fetchpriority="high"></div></div></section></main>`;
 }
 
 function renderAbout(d) {
@@ -185,7 +185,7 @@ function renderB2b(d) {
 function renderHotel(d) {
   const hotelFaq = d.hotelFaq || { items: [] };
   const faqHtml = hotelFaq.items.length > 0 ? `<section class="faq"><div class="container"><div>${heading(hotelFaq.eyebrow, hotelFaq.title)}</div><div class="faq-grid">${hotelFaq.items.map((item) => `<article class="faq-item"><details><summary>${esc(item.question)}</summary><p>${esc(item.answer)}</p></details></article>`).join('')}</div></div></section>` : '';
-  return `<main>${pageIntro(d.hotelIntro.eyebrow, d.hotelIntro.title, d.hotelIntro.body)}<section class="hotel-content"><div class="container"><div class="hotel-grid"><div><h2>Hotel & Hospitality Solutions</h2><p>${esc(d.hotelContent.description)}</p><ul class="cap-list">${(d.hotelContent.applications || []).map(item => `<li>${esc(item.application || item)}</li>`).join('')}</ul></div><div class="contact-box"><h3>${esc(d.hotelContent.enquireText || 'Need a custom hotel mattress solution?')}</h3><div class="contact-actions"><a class="btn btn-whatsapp" href="${whatsappLink('Hotel Mattress', d.brand.phone)}" rel="noopener noreferrer" target="_blank">WhatsApp us</a><a class="btn btn-primary" href="/contact.html">Get a quote</a></div></div></div></div></section>${faqHtml}</main>`;
+  return `<main>${pageIntro(d.hotelIntro.eyebrow, d.hotelIntro.title, d.hotelIntro.body)}<section class="hotel-content"><div class="container"><div class="hotel-grid"><div><h2>Hotel & Hospitality Solutions</h2><p>${esc(d.hotelContent.description)}</p><ul class="cap-list">${(d.hotelContent.applications || []).map(item => `<li>${esc(item.application || item)}</li>`).join('')}</ul></div><div class="contact-box"><h3>${esc(d.hotelContent.enquireText || 'Need a custom hotel mattress solution?')}</h3><div class="contact-actions"><a class="btn btn-whatsapp" href="${whatsappLink('Hotel Mattress', d.brand.phone)}" rel="noopener noreferrer" target="_blank">WhatsApp us</a><a class="btn btn-primary" href="/contact">Get a quote</a></div></div></div></div></section>${faqHtml}</main>`;
 }
 
 const YT_ID = /^[\w-]{11}$/;
@@ -219,7 +219,7 @@ function renderGallery(d) {
   return `<main>${pageIntro(g.eyebrow || 'Gallery', g.title || 'Synnera factory gallery', g.body)}
     ${videoCards ? `<section class="gallery-videos"><div class="container"><div class="section-head">${`<h2>${esc(g.videosTitle || 'Videos')}</h2>`}${g.videosIntro ? `<p>${esc(g.videosIntro)}</p>` : ''}</div><div class="video-grid">${videoCards}</div></div></section>` : ''}
     ${photoCards ? `<section class="gallery-photos"><div class="container"><div class="section-head"><h2>${esc(g.photosTitle || 'Factory photos')}</h2>${g.photosIntro ? `<p>${esc(g.photosIntro)}</p>` : ''}</div><div class="photo-grid">${photoCards}</div></div></section>` : ''}
-    <section class="gallery-cta"><div class="container"><div class="contact-box"><h2>${esc(g.ctaTitle || 'Planning a bulk, hotel or private-label order?')}</h2><p>${esc(g.ctaBody || 'Talk to Synnera about specifications, quantities and delivery across India.')}</p><div class="contact-actions"><a class="btn btn-whatsapp" href="${whatsappLink('Mattress', d.brand.phone)}" rel="noopener noreferrer" target="_blank">WhatsApp us</a><a class="btn btn-primary" href="/contact.html">Contact Synnera</a><a class="btn btn-secondary" href="/manufacturing.html">See our manufacturing process</a></div></div></div></section>
+    <section class="gallery-cta"><div class="container"><div class="contact-box"><h2>${esc(g.ctaTitle || 'Planning a bulk, hotel or private-label order?')}</h2><p>${esc(g.ctaBody || 'Talk to Synnera about specifications, quantities and delivery across India.')}</p><div class="contact-actions"><a class="btn btn-whatsapp" href="${whatsappLink('Mattress', d.brand.phone)}" rel="noopener noreferrer" target="_blank">WhatsApp us</a><a class="btn btn-primary" href="/contact">Contact Synnera</a><a class="btn btn-secondary" href="/manufacturing">See our manufacturing process</a></div></div></div></section>
   </main>`;
 }
 
@@ -247,7 +247,7 @@ function gallerySchema(d) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'CollectionPage', '@id': 'https://www.synnera.com/gallery.html#page', url: 'https://www.synnera.com/gallery.html', name: g.title, description: g.body, isPartOf: { '@id': 'https://www.synnera.com/#organization' } },
+      { '@type': 'CollectionPage', '@id': 'https://www.synnera.com/gallery#page', url: 'https://www.synnera.com/gallery', name: g.title, description: g.body, isPartOf: { '@id': 'https://www.synnera.com/#organization' } },
       ...videos,
       ...photos
     ]
@@ -259,7 +259,7 @@ const ORG_ID = SITE_ORIGIN + '/#organization';
 const absUrl = u => (u && u.startsWith('/') ? SITE_ORIGIN + u : u);
 
 function articleSchema(post) {
-  const url = `${SITE_ORIGIN}/blog/${post.slug}.html`;
+  const url = `${SITE_ORIGIN}/blog/${post.slug}`;
   const org = { '@type': 'Organization', '@id': ORG_ID, name: 'Synnera Mattress LLP', url: SITE_ORIGIN + '/' };
   return {
     '@context': 'https://schema.org',
@@ -335,7 +335,7 @@ function renderWhy(d) {
 }
 
 function renderContact(d) {
-  return `<main>${pageIntro(d.contact.eyebrow, d.contact.title, d.contact.body)}<section class="contact"><div class="container contact-grid"><div><div class="eyebrow">${esc(d.contact.eyebrow)}</div><h2>${esc(d.contact.formTitle)}</h2><form class="contact-form" name="contact" method="POST" action="/thank-you.html" data-netlify="true" netlify-honeypot="bot-field" data-success="${esc(d.contact.successMessage || 'Thank you. Your enquiry has been received.')}"><input type="hidden" name="form-name" value="contact"><p hidden><label>Do not fill this in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p><div class="form-group"><label for="name">Name</label><input id="name" type="text" name="name" autocomplete="name" required></div><div class="form-group"><label for="email">Email</label><input id="email" type="email" name="email" autocomplete="email" required></div><div class="form-group"><label for="phone">Phone / WhatsApp (optional)</label><input id="phone" type="tel" name="phone" autocomplete="tel"></div><div class="form-group"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div><button class="btn btn-primary" type="submit">Send enquiry</button><p class="form-status" role="status" aria-live="polite"></p></form></div><div class="contact-card"><p><strong>Email:</strong> <a href="mailto:${esc(d.brand.email)}">${esc(d.brand.email)}</a></p><p><strong>Phone:</strong> <a href="tel:${esc(tel(d.brand.phone))}">${esc(d.brand.phone)}</a></p><p><strong>Address:</strong> ${esc(d.brand.address)}</p></div></div></section></main>`;
+  return `<main>${pageIntro(d.contact.eyebrow, d.contact.title, d.contact.body)}<section class="contact"><div class="container contact-grid"><div><div class="eyebrow">${esc(d.contact.eyebrow)}</div><h2>${esc(d.contact.formTitle)}</h2><form class="contact-form" name="contact" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="bot-field" data-success="${esc(d.contact.successMessage || 'Thank you. Your enquiry has been received.')}"><input type="hidden" name="form-name" value="contact"><p hidden><label>Do not fill this in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p><div class="form-group"><label for="name">Name</label><input id="name" type="text" name="name" autocomplete="name" required></div><div class="form-group"><label for="email">Email</label><input id="email" type="email" name="email" autocomplete="email" required></div><div class="form-group"><label for="phone">Phone / WhatsApp (optional)</label><input id="phone" type="tel" name="phone" autocomplete="tel"></div><div class="form-group"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div><button class="btn btn-primary" type="submit">Send enquiry</button><p class="form-status" role="status" aria-live="polite"></p></form></div><div class="contact-card"><p><strong>Email:</strong> <a href="mailto:${esc(d.brand.email)}">${esc(d.brand.email)}</a></p><p><strong>Phone:</strong> <a href="tel:${esc(tel(d.brand.phone))}">${esc(d.brand.phone)}</a></p><p><strong>Address:</strong> ${esc(d.brand.address)}</p></div></div></section></main>`;
 }
 
 function renderFaq(d) {
@@ -350,9 +350,9 @@ function renderBlogList(d, posts) {
         <span class="blog-date">${esc(formatDate(post.date))}</span>
         <span class="blog-read">${esc(post.readTime || '')}</span>
       </div>
-      <h2 class="blog-card-title"><a href="/blog/${esc(post.slug)}.html">${esc(post.title)}</a></h2>
+      <h2 class="blog-card-title"><a href="/blog/${esc(post.slug)}">${esc(post.title)}</a></h2>
       <p class="blog-card-desc">${esc(post.description)}</p>
-      <a class="blog-read-more" href="/blog/${esc(post.slug)}.html">Read article →</a>
+      <a class="blog-read-more" href="/blog/${esc(post.slug)}">Read article →</a>
     </article>
   `).join('');
   return `<main>
@@ -363,14 +363,14 @@ function renderBlogList(d, posts) {
 
 function renderBlogPost(d, post, allPosts) {
   if (!post) {
-    return `<main><section class="page-intro"><div class="container"><div class="section-head"><h1>Article not found</h1><p><a href="/blog.html">Return to Blog</a></p></div></div></section></main>`;
+    return `<main><section class="page-intro"><div class="container"><div class="section-head"><h1>Article not found</h1><p><a href="/blog">Return to Blog</a></p></div></div></section></main>`;
   }
   return `<main>
     <article class="blog-post">
       <div class="container blog-post-container">
         <header class="blog-post-header">
           <div class="blog-post-meta">
-            <a href="/blog.html" class="blog-back">← All articles</a>
+            <a href="/blog" class="blog-back">← All articles</a>
             <span class="blog-category">${esc(post.category || 'Mattress Guide')}</span>
             <span class="blog-date">${esc(formatDate(post.date))}</span>
             <span class="blog-read">${esc(post.readTime || '')}</span>
@@ -387,17 +387,17 @@ function renderBlogPost(d, post, allPosts) {
           <div class="blog-related">
             <h2>Explore Synnera mattresses</h2>
             <ul>
-              <li><a href="/products.html">Pocket spring, memory foam and orthopedic mattresses</a></li>
-              <li><a href="/hotel-mattresses.html">Hotel and hospitality mattresses</a></li>
-              <li><a href="/b2b.html">OEM and private label mattress manufacturing</a></li>
-              <li><a href="/manufacturing.html">Our Rajkot mattress factory</a></li>
+              <li><a href="/products">Pocket spring, memory foam and orthopedic mattresses</a></li>
+              <li><a href="/hotel-mattresses">Hotel and hospitality mattresses</a></li>
+              <li><a href="/b2b">OEM and private label mattress manufacturing</a></li>
+              <li><a href="/manufacturing">Our Rajkot mattress factory</a></li>
             </ul>
-            ${(allPosts || []).filter(p => p.slug !== post.slug).length ? `<h2>More from the Synnera blog</h2><ul>${(allPosts || []).filter(p => p.slug !== post.slug).slice(0, 3).map(p => `<li><a href="/blog/${esc(p.slug)}.html">${esc(p.title)}</a></li>`).join('')}</ul>` : ''}
+            ${(allPosts || []).filter(p => p.slug !== post.slug).length ? `<h2>More from the Synnera blog</h2><ul>${(allPosts || []).filter(p => p.slug !== post.slug).slice(0, 3).map(p => `<li><a href="/blog/${esc(p.slug)}">${esc(p.title)}</a></li>`).join('')}</ul>` : ''}
           </div>
           <div class="blog-cta-bottom">
             <a class="btn btn-whatsapp" href="${whatsappLink('Orthopedic Mattress', d.brand.phone)}" rel="noopener noreferrer" target="_blank">💬 Enquire on WhatsApp</a>
-            <a class="btn btn-primary" href="/contact.html">Contact Us</a>
-            <a class="btn btn-secondary" href="/blog.html">More Articles</a>
+            <a class="btn btn-primary" href="/contact">Contact Us</a>
+            <a class="btn btn-secondary" href="/blog">More Articles</a>
           </div>
         </footer>
       </div>

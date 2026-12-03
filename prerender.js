@@ -87,7 +87,7 @@ function inject(source, rendered) {
 
 /** Page shell for a CMS blog post that has no blog/<slug>.html yet */
 function blogShell(post, articleJson) {
-  const url = SITE + '/blog/' + post.slug + '.html';
+  const url = SITE + '/blog/' + post.slug;
   const title = escAttr(post.title + ' | Synnera');
   const desc = escAttr(post.description);
   return `<!doctype html>
@@ -145,7 +145,7 @@ function writeSitemap(posts) {
   const rank = f => (f === 'index.html' ? 0 : f.startsWith('blog/') ? 2 : f === 'blog.html' ? 1.5 : 1);
   const pages = listHtmlFiles().sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const urls = pages.map(f => {
-    const loc = f === 'index.html' ? SITE + '/' : SITE + '/' + f;
+    const loc = f === 'index.html' ? SITE + '/' : SITE + '/' + f.replace(/\.html$/, '');
     const lm = /^\d{4}-\d{2}-\d{2}$/.test(dates[f] || '') ? '\n    <lastmod>' + dates[f] + '</lastmod>' : '';
     return '  <url>\n    <loc>' + loc + '</loc>' + lm + '\n  </url>';
   });
