@@ -1,22 +1,22 @@
 {
   "brand": {
-    "name": "synnera",
-    "legalName": "Synnera Mattress LLP",
-    "tagline": "Let your Life flow",
-    "founded": "2019",
-    "logo": "/assets/synnera-logo.svg",
     "primaryColor": "#330066",
-    "secondaryColor": "#F4A126",
-    "email": "synnera@outlook.com",
+    "founded": "2019",
+    "youtube": "https://youtube.com/@synnera",
+    "legalName": "Synnera Mattress LLP",
+    "facebook": "https://www.facebook.com/synnera.in",
+    "logo": "/assets/synnera-logo.svg",
+    "name": "synnera",
     "phone": "8866670222",
+    "tagline": "Let your Life flow",
+    "secondaryColor": "#F4A126",
     "whatsapp": "8866670222",
-    "address": "Plot No 9, Jay Industrial, near Ramdev Plastic, Lothada, Rajkot, Gujarat, 360024, India",
+    "instagram": "https://www.instagram.com/synnera_in/",
+    "twitter": "https://x.com/synnera_in",
+    "address": "Plot No 9, Jay Industrial, near Ramdev Plastic, Lothada, Rajkot, Gujarat, 360022, India",
     "maps": "https://maps.app.goo.gl/b8dHw7Qk7nR7N8yQ9",
     "googleBusiness": "https://maps.app.goo.gl/b8dHw7Qk7nR7N8yQ9",
-    "instagram": "https://www.instagram.com/synnera_in/",
-    "facebook": "https://www.facebook.com/synnera.in",
-    "youtube": "https://youtube.com/@synnera",
-    "twitter": "https://x.com/synnera_in"
+    "email": "synnera@outlook.com"
   },
   "seo": {
     "title": "Mattress Manufacturer in Rajkot, Gujarat | Synnera Mattress LLP",
@@ -36,10 +36,22 @@
     "title": "A focused mattress manufacturer in Rajkot, Gujarat",
     "body": "Established in 2019, Synnera Mattress LLP is a mattress manufacturer based in Rajkot, Gujarat. We develop and manufacture foam, memory foam, pocket spring, orthopedic, latex and hotel mattress solutions for customers across India.",
     "stats": [
-      { "value": "2019", "label": "Established" },
-      { "value": "Factory", "label": "Rajkot manufacturing base" },
-      { "value": "India", "label": "Service area" },
-      { "value": "Bulk", "label": "Commercial enquiries" }
+      {
+        "value": "2019",
+        "label": "Established"
+      },
+      {
+        "value": "Factory",
+        "label": "Rajkot manufacturing base"
+      },
+      {
+        "value": "India",
+        "label": "Service area"
+      },
+      {
+        "value": "Bulk",
+        "label": "Commercial enquiries"
+      }
     ],
     "image": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80"
   },
@@ -53,49 +65,84 @@
       "title": "Pocket Spring Mattresses",
       "category": "Spring",
       "description": "Pocket spring mattress constructions built for responsive support and balanced comfort in bedroom settings.",
-      "features": ["Pocket spring support", "Layered comfort", "Balanced support", "Suitable for home use"],
+      "features": [
+        "Pocket spring support",
+        "Layered comfort",
+        "Balanced support",
+        "Suitable for home use"
+      ],
       "image": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80"
     },
     {
       "title": "Memory Foam Mattresses",
       "category": "Foam",
       "description": "Memory foam mattresses designed to offer contouring comfort and a familiar cushioning feel for everyday use.",
-      "features": ["Body contouring comfort", "Pressure-relief feel", "Motion-dampening", "Comfort-focused construction"],
+      "features": [
+        "Body contouring comfort",
+        "Pressure-relief feel",
+        "Motion-dampening",
+        "Comfort-focused construction"
+      ],
       "image": "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1000&q=80"
     },
     {
       "title": "Orthopedic Mattresses",
       "category": "Support",
       "description": "Support-oriented mattress constructions intended for balanced body alignment and comfort preferences.",
-      "features": ["Supportive structure", "Comfort-focused design", "Back-friendly feel", "Suitable for varied sleeping positions"],
+      "features": [
+        "Supportive structure",
+        "Comfort-focused design",
+        "Back-friendly feel",
+        "Suitable for varied sleeping positions"
+      ],
       "image": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=80"
     },
     {
       "title": "Natural Latex Mattresses",
       "category": "Latex",
       "description": "Latex mattress options with resilient support and a breathable feel for customers seeking a different sleep profile.",
-      "features": ["Natural latex feel", "Resilient support", "Airflow", "Pressure-point comfort"],
+      "features": [
+        "Natural latex feel",
+        "Resilient support",
+        "Airflow",
+        "Pressure-point comfort"
+      ],
       "image": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80"
     },
     {
       "title": "Luxury Foam Mattresses",
       "category": "Foam",
       "description": "Soft, comfort-led foam mattress options designed for a premium, plush feel in residential settings.",
-      "features": ["Soft comfort", "Responsive feel", "Everyday use", "Premium comfort construction"],
+      "features": [
+        "Soft comfort",
+        "Responsive feel",
+        "Everyday use",
+        "Premium comfort construction"
+      ],
       "image": "https://images.unsplash.com/photo-1560185127-6a8c4e8b9f0b?auto=format&fit=crop&w=1000&q=80"
     },
     {
       "title": "Sleep Accessories",
       "category": "Accessories",
       "description": "Supportive sleep products including pillows, covers and protectors to complement the mattress range.",
-      "features": ["Pillows", "Mattress covers", "Protectors", "Complementary sleep accessories"],
+      "features": [
+        "Pillows",
+        "Mattress covers",
+        "Protectors",
+        "Complementary sleep accessories"
+      ],
       "image": "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=1000&q=80"
     },
     {
       "title": "Hotel Mattresses",
       "category": "Hospitality",
       "description": "Mattresses for hotels, resorts, guest houses and other hospitality businesses. We discuss suitability based on usage, room type and commercial requirements.",
-      "features": ["Hospitality use", "Bulk enquiries", "Commercial discussions", "Custom requirement review"],
+      "features": [
+        "Hospitality use",
+        "Bulk enquiries",
+        "Commercial discussions",
+        "Custom requirement review"
+      ],
       "image": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80"
     }
   ],
@@ -104,10 +151,26 @@
     "title": "Mattress manufacturing in Rajkot with quality assurance",
     "body": "Synnera operates from a dedicated mattress manufacturing facility in Rajkot, Gujarat. Our production process includes material selection, assembly, finishing and quality checks before products leave the factory.",
     "steps": [
-      { "number": "01", "title": "Material selection", "text": "Materials are selected according to the intended mattress construction, performance expectations and product requirement." },
-      { "number": "02", "title": "Construction", "text": "Foam, spring and supportive layers are assembled according to the specified design and intended use." },
-      { "number": "03", "title": "Finishing", "text": "Mattresses are finished with the relevant cover, support layers and final detailing for durability and comfort." },
-      { "number": "04", "title": "Quality check", "text": "Finished products are reviewed and inspected before packing and dispatch for the destination market." }
+      {
+        "number": "01",
+        "title": "Material selection",
+        "text": "Materials are selected according to the intended mattress construction, performance expectations and product requirement."
+      },
+      {
+        "number": "02",
+        "title": "Construction",
+        "text": "Foam, spring and supportive layers are assembled according to the specified design and intended use."
+      },
+      {
+        "number": "03",
+        "title": "Finishing",
+        "text": "Mattresses are finished with the relevant cover, support layers and final detailing for durability and comfort."
+      },
+      {
+        "number": "04",
+        "title": "Quality check",
+        "text": "Finished products are reviewed and inspected before packing and dispatch for the destination market."
+      }
     ],
     "image": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1600&q=80"
   },
@@ -128,12 +191,30 @@
     "eyebrow": "Why Synnera",
     "title": "Choose Synnera as your mattress manufacturing partner in India",
     "items": [
-      { "title": "Focused expertise", "text": "A dedicated mattress manufacturing business focused on quality sleep products and commercial requirements." },
-      { "title": "Multiple constructions", "text": "A range of mattress constructions including foam, memory foam, latex, pocket spring and orthopedic-style solutions." },
-      { "title": "Commercial discussions", "text": "We discuss bulk requirements, hotel use cases and product specifications directly with business customers." },
-      { "title": "Rajkot manufacturing base", "text": "Production is based in Rajkot, Gujarat, with conditions discussed directly with customers and buyers." },
-      { "title": "India service area", "text": "Serving customers and business partners across India with direct enquiry and communication." },
-      { "title": "Practical support", "text": "We can talk through suitable options, product fit and commercial requirements without making unsupported promises." }
+      {
+        "title": "Focused expertise",
+        "text": "A dedicated mattress manufacturing business focused on quality sleep products and commercial requirements."
+      },
+      {
+        "title": "Multiple constructions",
+        "text": "A range of mattress constructions including foam, memory foam, latex, pocket spring and orthopedic-style solutions."
+      },
+      {
+        "title": "Commercial discussions",
+        "text": "We discuss bulk requirements, hotel use cases and product specifications directly with business customers."
+      },
+      {
+        "title": "Rajkot manufacturing base",
+        "text": "Production is based in Rajkot, Gujarat, with conditions discussed directly with customers and buyers."
+      },
+      {
+        "title": "India service area",
+        "text": "Serving customers and business partners across India with direct enquiry and communication."
+      },
+      {
+        "title": "Practical support",
+        "text": "We can talk through suitable options, product fit and commercial requirements without making unsupported promises."
+      }
     ]
   },
   "hotelIntro": {
@@ -204,16 +285,25 @@
       }
     ]
   },
+  "contact": {
+    "eyebrow": "Get in Touch",
+    "title": "Contact Synnera for mattress products and bulk enquiries",
+    "body": "Connect with Synnera Mattress LLP for product enquiries, hotel mattress discussions, bulk order conversations and manufacturing requirements.",
+    "formTitle": "Send an enquiry",
+    "successMessage": "Thank you. Your enquiry has been received.",
+    "recipientEmail": "synnera@outlook.com"
+  },
   "gallery": {
-    "eyebrow": "Factory & Videos",
-    "title": "Synnera mattress factory gallery and product videos from Rajkot, Gujarat",
-    "body": "See how Synnera Mattress LLP, a mattress manufacturer in Rajkot, Gujarat, makes and presents its mattresses. Watch product videos from our YouTube channel and browse photographs from our manufacturing facility in Lothada, Rajkot.",
     "videosTitle": "Mattress videos from Synnera",
+    "photos": [],
+    "body": "See how Synnera Mattress LLP, a mattress manufacturer in Rajkot, Gujarat, makes and presents its mattresses. Watch product videos from our YouTube channel and browse photographs from our manufacturing facility in Lothada, Rajkot.",
+    "ctaTitle": "Planning a bulk, hotel or private-label order?",
+    "eyebrow": "Factory & Videos",
+    "photosIntro": "Photographs from our manufacturing facility in Lothada, Rajkot, covering material selection, mattress construction, finishing and quality checks before dispatch.",
+    "ctaBody": "Talk to Synnera about specifications, quantities and delivery across India. We are happy to discuss suitable mattress constructions for your requirement.",
     "videosIntro": "Watch our company introduction and product videos on pocket spring, memory foam and zero partner disturbance mattresses. Each video plays right here on the page, so you can see the product before you enquire.",
     "photosTitle": "Inside our Rajkot mattress factory",
-    "photosIntro": "Photographs from our manufacturing facility in Lothada, Rajkot, covering material selection, mattress construction, finishing and quality checks before dispatch.",
-    "ctaTitle": "Planning a bulk, hotel or private-label order?",
-    "ctaBody": "Talk to Synnera about specifications, quantities and delivery across India. We are happy to discuss suitable mattress constructions for your requirement.",
+    "title": "Synnera mattress factory gallery and product videos from Rajkot, Gujarat",
     "videos": [
       {
         "youtubeId": "k_AG9hA6lsQ",
@@ -251,27 +341,42 @@
         "description": "An overview of Synnera memory foam, also known as viscoelastic foam, for a soft, contouring feel.",
         "uploadDate": "2021-03-26"
       }
-    ],
-    "photos": []
-  },
-  "contact": {
-    "eyebrow": "Get in Touch",
-    "title": "Contact Synnera for mattress products and bulk enquiries",
-    "body": "Connect with Synnera Mattress LLP for product enquiries, hotel mattress discussions, bulk order conversations and manufacturing requirements.",
-    "formTitle": "Send an enquiry",
-    "successMessage": "Thank you. Your enquiry has been received.",
-    "recipientEmail": "synnera@outlook.com"
+    ]
   },
   "footer": {
     "copyright": "© 2026 Synnera Mattress LLP. All rights reserved.",
     "note": "Mattress manufacturer • Rajkot, Gujarat • India",
     "socialLinks": [
-      { "name": "Google Business Profile", "url": "https://maps.app.goo.gl/b8dHw7Qk7nR7N8yQ9", "icon": "maps" },
-      { "name": "WhatsApp", "url": "https://wa.me/918866670222", "icon": "whatsapp" },
-      { "name": "YouTube", "url": "https://youtube.com/@synnera", "icon": "youtube" },
-      { "name": "Facebook", "url": "https://www.facebook.com/synnera.in", "icon": "facebook" },
-      { "name": "Instagram", "url": "https://www.instagram.com/synnera_in/", "icon": "instagram" },
-      { "name": "X", "url": "https://x.com/synnera_in", "icon": "x" }
+      {
+        "name": "Google Business Profile",
+        "url": "https://maps.app.goo.gl/b8dHw7Qk7nR7N8yQ9",
+        "icon": "maps"
+      },
+      {
+        "name": "WhatsApp",
+        "url": "https://wa.me/918866670222",
+        "icon": "whatsapp"
+      },
+      {
+        "name": "YouTube",
+        "url": "https://youtube.com/@synnera",
+        "icon": "youtube"
+      },
+      {
+        "name": "Facebook",
+        "url": "https://www.facebook.com/synnera.in",
+        "icon": "facebook"
+      },
+      {
+        "name": "Instagram",
+        "url": "https://www.instagram.com/synnera_in/",
+        "icon": "instagram"
+      },
+      {
+        "name": "X",
+        "url": "https://x.com/synnera_in",
+        "icon": "x"
+      }
     ]
   }
 }
