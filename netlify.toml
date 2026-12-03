@@ -45,3 +45,10 @@
   to = "/blog.html"
   status = 200
   force = true
+
+# /products -> product listing page (the products/ folder also holds product detail pages)
+[[redirects]]
+  from = "/products"
+  to = "/products.html"
+  status = 200
+  force = true

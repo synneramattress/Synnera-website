@@ -6,7 +6,9 @@ const isBlogPost = pathParts[0] === 'blog' && !!pathParts[1];
 const blogSlug = isBlogPost ? pathParts[1] : null;
 const page = cleanPath.split('/').pop() || 'index';
 const routes = { index: 'home', about: 'about', products: 'products', manufacturing: 'manufacturing', b2b: 'b2b', 'why-synnera': 'why', 'hotel-mattresses': 'hotel', gallery: 'gallery', contact: 'contact', blog: 'blog' };
-const activePage = isBlogPost || page === 'blog' ? 'blog' : routes[page] || 'home';
+const isProductPage = pathParts[0] === 'products' && !!pathParts[1];
+const productSlugParam = isProductPage ? pathParts[1] : null;
+const activePage = isBlogPost || page === 'blog' ? 'blog' : isProductPage ? 'products' : routes[page] || 'home';
 
 async function loadSite() {
   const response = await fetch('/content/site.json', { cache: 'no-store' });
@@ -84,6 +86,7 @@ function footer(d) {
       <nav class="footer-col" aria-label="Products and services">
         <h3>Products</h3>
         <a href="/products">All Mattresses</a>
+        ${(d.products || []).filter(hasOwnPage).slice(0, 3).map(p => `<a href="${esc(productPath(p))}">${esc(p.title)}</a>`).join('')}
         <a href="/hotel-mattresses">Hotel Mattresses</a>
         <a href="/b2b">OEM &amp; Private Label</a>
         <a href="/manufacturing">Manufacturing</a>
@@ -190,8 +193,165 @@ function renderAbout(d) {
   return `<main>${pageIntro(d.about.eyebrow, d.about.title, d.about.body)}<section class="about"><div class="container about-grid"><div class="about-photo">${responsiveImg(d.about.image, d.about.imageAlt || 'Synnera Mattress LLP – mattress manufacturing company in Rajkot, Gujarat', { widths: [480, 800, 1100], sizes: '(min-width: 861px) 540px, 100vw' })}</div><div>${d.about.stats ? `<div class="stats-grid">${d.about.stats.map(stat => `<div class="stat"><div class="stat-value">${esc(stat.value)}</div><div class="stat-label">${esc(stat.label)}</div></div>`).join('')}</div>` : ''}</div></div></section></main>`;
 }
 
+/* ---------- Product pages (#16) ---------- */
+// NOTE: slugify / EXTERNAL_PRODUCT_PAGES / productSlug are duplicated in prerender.js. Keep them in sync.
+const slugify = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const productSlug = p => (p.slug ? slugify(p.slug) : slugify(p.title));
+const EXTERNAL_PRODUCT_PAGES = { 'hotel-mattresses': '/hotel-mattresses' };
+const productPath = p => p.pageUrl || EXTERNAL_PRODUCT_PAGES[productSlug(p)] || '/products/' + productSlug(p);
+const hasOwnPage = p => productPath(p).indexOf('/products/') === 0;
+const productH1 = p => p.title + ' from Synnera, Rajkot, Gujarat';
+
+const PRODUCT_CONTENT = {
+  'pocket-spring-mattresses': {
+    about: [
+      'A pocket spring mattress uses individually wrapped steel coils that move independently of each other. Because each coil responds on its own, the mattress follows the shape of the body more closely and limits how far movement travels across the bed.',
+      'Synnera builds pocket spring mattresses in Rajkot with layered comfort materials above the spring unit. Firmness, layer combination and size can be discussed based on your requirement.'
+    ],
+    suits: ['Couples who want less disturbance from a partner moving', 'Sleepers who like a responsive, supportive feel', 'Bedrooms and guest rooms at home', 'Buyers comparing spring and foam options'],
+    faqs: [
+      { question: 'What is a pocket spring mattress?', answer: 'A pocket spring mattress contains many individually wrapped coils. Each coil compresses on its own, which helps the mattress adapt to the body and reduces motion transfer.' },
+      { question: 'How is a pocket spring mattress different from a foam mattress?', answer: 'A pocket spring mattress gets its support from a coil unit with comfort layers on top, while a foam mattress is built from foam layers. Spring mattresses typically feel more responsive and allow more airflow, while foam mattresses typically feel softer and contour more.' },
+      { question: 'Can I order pocket spring mattresses in bulk or under my own brand?', answer: 'Yes. Synnera handles bulk, OEM and private label enquiries. Share your quantity, sizes and construction preference through the contact form or WhatsApp.' }
+    ]
+  },
+  'memory-foam-mattresses': {
+    about: [
+      'Memory foam is a viscoelastic foam that softens with body heat and pressure, then slowly returns to its shape. This lets the mattress contour around the body, which many people find relieves pressure at the shoulders and hips.',
+      'Synnera manufactures memory foam mattresses in Rajkot. Foam density, layer thickness and size can be discussed based on your comfort preference and use.'
+    ],
+    suits: ['Side sleepers who like contouring comfort', 'People disturbed by a partner moving at night', 'Those who prefer a soft, cushioned feel', 'Everyday home use'],
+    faqs: [
+      { question: 'Do memory foam mattresses sleep hot?', answer: 'Traditional memory foam can retain more heat than spring or latex constructions. Layer design and cover fabric affect how warm a mattress feels, so mention your climate and preferences when you enquire.' },
+      { question: 'Is memory foam good for back support?', answer: 'Memory foam can relieve pressure, and the support you feel also depends on foam density and the base layers beneath it. If you prefer firmer support, ask about our orthopedic mattresses.' },
+      { question: 'Can I order memory foam mattresses in bulk?', answer: 'Yes. Synnera welcomes bulk, hotel and OEM enquiries. Share your quantity and sizes through the contact form or WhatsApp.' }
+    ]
+  },
+  'orthopedic-mattresses': {
+    about: [
+      'Orthopedic mattresses are built to keep the body in a balanced, supported position, usually with a firmer or medium-firm feel. They are popular with people who want a supportive surface for the back.',
+      'Mattress firmness is personal, and research suggests medium-firm often works well for back comfort. A mattress is not a medical treatment, so if you have a medical condition, check with your doctor.'
+    ],
+    suits: ['People who prefer firmer, supportive sleep surfaces', 'Back sleepers', 'Buyers looking for a back-friendly feel', 'Households with different sleeping positions'],
+    faqs: [
+      { question: 'Is an orthopedic mattress the same as a hard mattress?', answer: 'Not necessarily. Orthopedic mattresses focus on supportive alignment, and many are medium-firm rather than very hard. The right firmness depends on your body weight, sleeping position and comfort preference.' },
+      { question: 'Can an orthopedic mattress cure back pain?', answer: 'No mattress is a medical treatment. A supportive mattress can improve comfort for many people, but persistent back pain should be checked by a doctor.' },
+      { question: 'Do you supply orthopedic mattresses in bulk?', answer: 'Yes. Synnera handles bulk and private label enquiries. Share your quantity and requirements through the contact form or WhatsApp.' }
+    ]
+  },
+  'natural-latex-mattresses': {
+    about: [
+      'Latex mattresses use latex foam, which is springy and resilient. Compared with memory foam, latex typically responds faster and feels more buoyant, and its open structure allows more airflow.',
+      'Synnera offers natural latex mattress options from Rajkot. Discuss latex content, thickness and firmness when you enquire so we can suggest a suitable construction.'
+    ],
+    suits: ['Sleepers who want a responsive, buoyant feel', 'People who sleep warm', 'Buyers looking for a durable, resilient material', 'Those who find memory foam too slow or too warm'],
+    faqs: [
+      { question: 'How is latex different from memory foam?', answer: 'Latex feels springier and responds quickly when you move, while memory foam contours slowly and feels more cushioned. Latex generally allows more airflow than dense memory foam.' },
+      { question: 'Are latex mattresses suitable for hot weather?', answer: 'The open structure of latex allows more airflow than dense memory foam, which many people find more comfortable in warm climates such as Gujarat.' },
+      { question: 'Can I order latex mattresses to a specific size or firmness?', answer: 'Share your size, thickness and firmness preference through the contact form or WhatsApp, and Synnera will confirm what is possible.' }
+    ]
+  },
+  'luxury-foam-mattresses': {
+    about: [
+      'Luxury foam mattresses combine several foam layers to create a soft, plush top comfort with supportive layers underneath. They suit people who like a cushioned, premium feel.',
+      'Synnera manufactures luxury foam mattresses in Rajkot for homes. Layer combination, thickness and size can be discussed based on your requirement.'
+    ],
+    suits: ['People who like a soft, plush feel', 'Master bedrooms and guest rooms at home', 'Buyers who want a premium comfort layer', 'Everyday residential use'],
+    faqs: [
+      { question: 'What is the difference between luxury foam and memory foam?', answer: 'Luxury foam mattresses use a stack of comfort foams for a soft, plush feel. Memory foam is one specific type of foam that contours slowly to the body. A mattress can use both, so tell us the feel you prefer.' },
+      { question: 'Will a soft mattress support my back?', answer: 'Support depends on the layers under the soft top. If you prefer firmer support, ask about our orthopedic or pocket spring mattresses.' },
+      { question: 'Can I order luxury foam mattresses in bulk?', answer: 'Yes. Synnera welcomes bulk and OEM enquiries. Share your quantity and sizes through the contact form or WhatsApp.' }
+    ]
+  },
+  'sleep-accessories': {
+    about: [
+      'The right pillow, mattress protector and cover help a mattress stay comfortable and clean for longer. Synnera offers sleep accessories to complement its mattress range.',
+      'Ask for accessories when you enquire about a mattress, so they can be included in the same quotation.'
+    ],
+    suits: ['Buyers who want to protect a new mattress', 'Customers who want matching pillows and covers', 'Hotels and guest houses ordering bedding together', 'Anyone upgrading their sleep setup'],
+    faqs: [
+      { question: 'Why use a mattress protector?', answer: 'A protector helps guard the mattress against spills, dust and everyday wear, and it is much easier to wash than the mattress itself.' },
+      { question: 'Can I order accessories together with a mattress?', answer: 'Yes. Mention the pillows, covers or protectors you need when you enquire and Synnera will include them in the discussion.' }
+    ]
+  }
+};
+
+function productContent(p) {
+  const base = PRODUCT_CONTENT[productSlug(p)] || {};
+  const features = (p.features || []).map(f => f.feature || f);
+  const about = p.details ? String(p.details).split(/\n\s*\n/).map(s => s.trim()).filter(Boolean) : (base.about || [p.description]);
+  const faqs = (p.faqs && p.faqs.length) ? p.faqs : (base.faqs || [
+    { question: 'Can I order ' + p.title.toLowerCase() + ' in bulk?', answer: 'Yes. Synnera welcomes bulk and OEM enquiries. Share your quantity and requirements through the contact form or WhatsApp.' }
+  ]);
+  return { about, suits: base.suits || features, faqs, features };
+}
+
+function productSchema(d, p) {
+  const url = SITE_ORIGIN + productPath(p);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': url + '#product',
+    url,
+    name: p.title,
+    description: p.description,
+    category: p.category,
+    image: absUrl(p.image),
+    brand: { '@type': 'Brand', name: 'Synnera' },
+    manufacturer: { '@id': ORG_ID }
+  };
+}
+
+function productBreadcrumb(p) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_ORIGIN + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: SITE_ORIGIN + '/products' },
+      { '@type': 'ListItem', position: 3, name: p.title, item: SITE_ORIGIN + productPath(p) }
+    ]
+  };
+}
+
+function renderProductDetail(d, p) {
+  if (!p) {
+    return `<main><section class="page-intro"><div class="container"><div class="section-head"><h1 class="page-title">Product not found</h1><p><a href="/products">See all Synnera mattresses</a></p></div></div></section></main>`;
+  }
+  const c = productContent(p);
+  const alt = p.imageAlt || ('Synnera ' + p.title.charAt(0).toLowerCase() + p.title.slice(1) + ' – mattress manufacturer in Rajkot, Gujarat');
+  const specs = (p.specs && p.specs.length)
+    ? `<h2>Specifications</h2><table class="spec-table"><tbody>${p.specs.map(s => `<tr><th scope="row">${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`).join('')}</tbody></table>` : '';
+  const others = d.products.filter(x => productSlug(x) !== productSlug(p));
+  return `<main>${pageIntro(p.category + ' range', productH1(p), p.description)}
+  <section class="product-detail"><div class="container product-detail-grid">
+    <div class="product-detail-image">${responsiveImg(p.image, alt, { widths: [480, 800, 1100], sizes: '(min-width: 861px) 540px, 100vw', priority: true })}</div>
+    <div>
+      <h2>Key features</h2>
+      <ul class="product-features">${c.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      ${specs}
+      <div class="product-action"><a class="btn btn-whatsapp" href="${whatsappLink(p.title, d.brand.phone)}" rel="noopener noreferrer" target="_blank">💬 Enquire on WhatsApp</a><a class="btn btn-primary" href="/contact">Request a quote</a></div>
+    </div>
+  </div></section>
+  <section class="product-about"><div class="container">
+    <h2>About ${esc(p.title.toLowerCase())}</h2>
+    ${c.about.map(t => `<p>${esc(t)}</p>`).join('')}
+    <h3>Best suited for</h3>
+    <ul class="check-list">${c.suits.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+  </div></section>
+  <section class="product-about"><div class="container">
+    <h2>Bulk, hotel and private label orders</h2>
+    <p>Synnera Mattress LLP manufactures in Rajkot, Gujarat and supplies customers across India. We discuss <a href="/b2b">bulk and OEM or private label orders</a> and <a href="/hotel-mattresses">hotel mattress requirements</a> based on your quantity, sizes and construction preference. You can also see how we work on our <a href="/manufacturing">manufacturing page</a>.</p>
+  </div></section>
+  <section class="faq"><div class="container"><div>${heading('Questions', 'Questions about ' + p.title.toLowerCase())}</div><div class="faq-grid">${c.faqs.map(item => `<article class="faq-item"><details><summary>${esc(item.question)}</summary><p>${esc(item.answer)}</p></details></article>`).join('')}</div></div></section>
+  <section class="product-about"><div class="container">
+    <h2>Explore more Synnera mattresses</h2>
+    <ul class="check-list related-list">${others.map(x => `<li><a href="${esc(productPath(x))}">${esc(x.title)}</a></li>`).join('')}<li><a href="/products">See all products</a></li></ul>
+  </div></section></main>`;
+}
+
 function renderProducts(d) {
-  const productCards = d.products.map(p => `<article class="product-card"><div class="product-image">${responsiveImg(p.image, p.imageAlt || ('Synnera ' + p.title.charAt(0).toLowerCase() + p.title.slice(1) + ' – mattress manufacturer in Rajkot, Gujarat'), { widths: [400, 640, 900], sizes: '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 100vw' })}</div><div class="product-info"><span class="product-category">${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><ul class="product-features">${(p.features || []).map(feature => `<li>${esc(feature.feature || feature)}</li>`).join('')}</ul></div><div class="product-action"><a class="btn btn-primary" href="${whatsappLink(p.title, d.brand.phone)}" rel="noopener noreferrer" target="_blank">Enquire now</a></div></article>`).join('');
+  const productCards = d.products.map(p => `<article class="product-card"><div class="product-image">${responsiveImg(p.image, p.imageAlt || ('Synnera ' + p.title.charAt(0).toLowerCase() + p.title.slice(1) + ' – mattress manufacturer in Rajkot, Gujarat'), { widths: [400, 640, 900], sizes: '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 100vw' })}</div><div class="product-info"><span class="product-category">${esc(p.category)}</span><h3><a href="${esc(productPath(p))}">${esc(p.title)}</a></h3><p>${esc(p.description)}</p><ul class="product-features">${(p.features || []).map(feature => `<li>${esc(feature.feature || feature)}</li>`).join('')}</ul></div><div class="product-action"><a class="btn btn-secondary" href="${esc(productPath(p))}">View details</a><a class="btn btn-primary" href="${whatsappLink(p.title, d.brand.phone)}" rel="noopener noreferrer" target="_blank">Enquire now</a></div></article>`).join('');
   return `<main>${pageIntro(d.productsIntro.eyebrow, d.productsIntro.title, d.productsIntro.body)}<section class="products"><div class="container"><div class="product-grid">${productCards}</div></div></section></main>`;
 }
 
@@ -307,6 +467,7 @@ function productsSchema(d) {
       position: i + 1,
       item: {
         '@type': 'Product',
+        url: SITE_ORIGIN + productPath(p),
         name: p.title,
         description: p.description,
         category: p.category,
@@ -431,7 +592,15 @@ async function render(d) {
   document.documentElement.style.setProperty('--gold', d.brand.secondaryColor || '#F4A126');
   let content = '';
 
-  if (isBlogPost || activePage === 'blog') {
+  if (isProductPage) {
+    const product = d.products.find(x => hasOwnPage(x) && productSlug(x) === productSlugParam);
+    content = renderProductDetail(d, product);
+    if (product) {
+      setJsonLd('ld-product', productSchema(d, product));
+      setJsonLd('ld-breadcrumb', productBreadcrumb(product));
+      setJsonLd('ld-faq', faqSchema(productContent(product).faqs));
+    }
+  } else if (isBlogPost || activePage === 'blog') {
     const posts = await loadBlogPosts();
     if (isBlogPost) {
       const post = posts.find(p => p.slug === blogSlug);
@@ -452,7 +621,7 @@ async function render(d) {
   if (activePage === 'home' && d.faq && d.faq.items) setJsonLd('ld-faq', faqSchema(d.faq.items));
   if (activePage === 'hotel' && d.hotelFaq && d.hotelFaq.items && d.hotelFaq.items.length) setJsonLd('ld-faq', faqSchema(d.hotelFaq.items));
   if (activePage === 'gallery') { setJsonLd('ld-gallery', gallerySchema(d)); setupGallery(d); }
-  if (activePage === 'products' && d.products && d.products.length) setJsonLd('ld-products', productsSchema(d));
+  if (activePage === 'products' && !isProductPage && d.products && d.products.length) setJsonLd('ld-products', productsSchema(d));
 
   const contactForm = document.querySelector('.contact-form');
   if (contactForm) {

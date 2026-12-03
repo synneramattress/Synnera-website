@@ -97,11 +97,11 @@ function inject(source, rendered) {
   return out;
 }
 
-/** Page shell for a CMS blog post that has no blog/<slug>.html yet */
-function blogShell(post, articleJson) {
-  const url = SITE + '/blog/' + post.slug;
-  const title = escAttr(post.title + ' | Synnera');
-  const desc = escAttr(post.description);
+/** Generic page shell: full <head> (title, description, canonical, social tags) + empty <div id="app"> */
+function pageShell(o) {
+  const title = escAttr(o.title);
+  const desc = escAttr(o.description);
+  const image = o.image || SITE + '/assets/og-image.jpg';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -111,25 +111,24 @@ function blogShell(post, articleJson) {
   <title>${title}</title>
   <meta name="description" content="${desc}">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="${url}">
+  <link rel="canonical" href="${o.url}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${desc}">
-  <meta property="og:url" content="${url}">
-  <meta property="og:type" content="article">
+  <meta property="og:url" content="${o.url}">
+  <meta property="og:type" content="${o.type || 'website'}">
   <meta property="og:site_name" content="Synnera">
-  <meta property="og:image" content="${SITE}/assets/og-image.jpg">
+  <meta property="og:image" content="${image}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${title}">
   <meta name="twitter:description" content="${desc}">
-  <meta name="twitter:image" content="${SITE}/assets/og-image.jpg">
+  <meta name="twitter:image" content="${image}">
   <link rel="icon" type="image/svg+xml" href="/assets/synnera-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <script type="application/ld+json" id="ld-article">${articleJson || '{}'}</script>
+  <link rel="stylesheet" href="/styles.css">${o.extraHead || ''}
 </head>
 <body>
   <div id="app"></div>
@@ -139,6 +138,37 @@ function blogShell(post, articleJson) {
 `;
 }
 
+/** Page shell for a CMS blog post that has no blog/<slug>.html yet */
+function blogShell(post, articleJson) {
+  return pageShell({
+    url: SITE + '/blog/' + post.slug,
+    title: post.title + ' | Synnera',
+    description: post.description,
+    type: 'article',
+    extraHead: '\n  <script type="application/ld+json" id="ld-article">' + (articleJson || '{}') + '</script>'
+  });
+}
+
+// ---- Product pages (#16). slugify / EXTERNAL_PRODUCT_PAGES / productSlug must match app.js ----
+const slugify = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const productSlug = pr => (pr.slug ? slugify(pr.slug) : slugify(pr.title));
+const EXTERNAL_PRODUCT_PAGES = { 'hotel-mattresses': '/hotel-mattresses' };
+const hasOwnPage = pr => !pr.pageUrl && !EXTERNAL_PRODUCT_PAGES[productSlug(pr)];
+
+function trimDesc(s, max) {
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(' ')) + '…';
+}
+
+function productShell(pr) {
+  const title = pr.metaTitle || (pr.title + ' in Rajkot, Gujarat | Synnera');
+  const base = String(pr.description || '').trim();
+  const desc = pr.metaDescription || trimDesc(base.length + 28 <= 155 ? base + ' Made in Rajkot by Synnera.' : base, 155);
+  return pageShell({ url: SITE + '/products/' + productSlug(pr), title, description: desc });
+}
+
 function listHtmlFiles() {
   const files = [];
   fs.readdirSync(ROOT).forEach(f => {
@@ -146,6 +176,8 @@ function listHtmlFiles() {
   });
   const blogDir = path.join(ROOT, 'blog');
   if (fs.existsSync(blogDir)) fs.readdirSync(blogDir).forEach(f => { if (f.endsWith('.html')) files.push('blog/' + f); });
+  const prodDir = path.join(ROOT, 'products');
+  if (fs.existsSync(prodDir)) fs.readdirSync(prodDir).forEach(f => { if (f.endsWith('.html')) files.push('products/' + f); });
   return files;
 }
 
@@ -154,7 +186,7 @@ function listHtmlFiles() {
 function writeSitemap(posts) {
   const dates = {};
   posts.forEach(p => { if (p.slug) dates['blog/' + p.slug + '.html'] = String(p.modified || p.date || '').slice(0, 10); });
-  const rank = f => (f === 'index.html' ? 0 : f.startsWith('blog/') ? 2 : f === 'blog.html' ? 1.5 : 1);
+  const rank = f => (f === 'index.html' ? 0 : f.startsWith('blog/') ? 3 : f === 'blog.html' ? 2.5 : f.startsWith('products/') ? 1.5 : 1);
   const pages = listHtmlFiles().sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const urls = pages.map(f => {
     const loc = f === 'index.html' ? SITE + '/' : SITE + '/' + f.replace(/\.html$/, '');
@@ -186,6 +218,23 @@ async function main() {
     stats.created++;
   }
 
+  // 1b) Create one page per product (from content/site.json) -> products/<slug>.html
+  try {
+    const site = readJson('content/site.json');
+    const seen = new Set();
+    for (const pr of (site.products || [])) {
+      if (!pr.title || !hasOwnPage(pr)) continue;
+      const slug = productSlug(pr);
+      if (!slug || seen.has(slug)) { console.warn('skipped product (duplicate or empty slug): ' + pr.title); continue; }
+      seen.add(slug);
+      const rel = 'products/' + slug + '.html';
+      const full = path.join(ROOT, rel);
+      if (!DRY) { fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, productShell(pr)); }
+      console.log((DRY ? '[dry] would create ' : 'created   ') + rel);
+      stats.created++;
+    }
+  } catch (e) { console.warn('Could not create product pages: ' + e.message); }
+
   // 2) Prerender every page
   for (const rel of listHtmlFiles()) {
     const full = path.join(ROOT, rel);
@@ -203,7 +252,7 @@ async function main() {
 
   writeSitemap(posts);
 
-  console.log(`\nPrerender done: ${stats.rendered} pages rendered, ${stats.created} blog pages created, ${stats.skipped} skipped.`);
+  console.log(`\nPrerender done: ${stats.rendered} pages rendered, ${stats.created} new pages created (blog + products), ${stats.skipped} skipped.`);
 }
 
 main().catch(err => { console.error('Prerender failed:', err); process.exit(1); });
