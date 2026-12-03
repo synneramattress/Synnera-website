@@ -76,6 +76,18 @@ function inject(source, rendered) {
   if (!appRe.test(source)) return null;
   let out = source.replace(appRe, (m, ws) => '<div id="app">' + rendered.html + '</div>' + ws + '<script src="/app.js">');
 
+  // Preload the main (LCP) image so browsers start downloading it before app.js runs
+  out = out.replace(/\s*<link rel="preload" as="image" id="lcp-preload"[^>]*>/, '');
+  const lcp = rendered.html.match(/<img[^>]*fetchpriority="high"[^>]*>/);
+  if (lcp) {
+    const attr = n => ((lcp[0].match(new RegExp(' ' + n + '="([^"]*)"')) || [])[1]);
+    const href = attr('src'), set = attr('srcset'), sz = attr('sizes');
+    if (href) {
+      const tag = '<link rel="preload" as="image" id="lcp-preload" href="' + href + '"' + (set ? ' imagesrcset="' + set + '"' : '') + (sz ? ' imagesizes="' + sz + '"' : '') + ' fetchpriority="high">';
+      out = out.replace('</head>', () => '  ' + tag + '\n</head>');
+    }
+  }
+
   for (const [id, json] of Object.entries(rendered.ld)) {
     const tagRe = new RegExp('<script type="application/ld\\+json" id="' + id + '">[\\s\\S]*?</script>');
     const tag = '<script type="application/ld+json" id="' + id + '">' + json + '</script>';

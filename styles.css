@@ -93,3 +93,6 @@ footer{margin-top:48px}
 /* Blog related links */
 .blog-related{margin:32px 0 8px;padding:22px 24px;background:#fff;border:1px solid var(--line);border-radius:16px}
 .blog-related h2{font-size:1.1rem;margin:0 0 10px}.blog-related ul{margin:0 0 18px;padding-left:20px}.blog-related li{margin:6px 0}.blog-related a{color:var(--purple);text-decoration:underline}
+
+/* Reserve image space so the page does not jump while photos load */
+.hero-visual img,.about-photo img,.manufacturing-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:var(--line)}

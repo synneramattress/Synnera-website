@@ -153,6 +153,27 @@ function faqSchema(items) {
   };
 }
 
+/* #11 Image speed: responsive srcset for Unsplash/CDN-style URLs (plain src for local uploads) */
+function setParam(url, key, value) {
+  const re = new RegExp('([?&])' + key + '=[^&]*');
+  return re.test(url) ? url.replace(re, '$1' + key + '=' + value) : url + (url.indexOf('?') > -1 ? '&' : '?') + key + '=' + value;
+}
+
+function responsiveImg(url, alt, opts) {
+  const o = opts || {};
+  const widths = o.widths || [480, 800, 1200];
+  const sizes = o.sizes || '100vw';
+  const loading = o.priority ? '' : ' loading="lazy" decoding="async"';
+  const priority = o.priority ? ' fetchpriority="high"' : '';
+  const cls = o.className ? ` class="${o.className}"` : '';
+  const isCdn = url && String(url).indexOf('https://images.unsplash.com/') === 0;
+  if (!isCdn) return `<img${cls} src="${esc(url)}" alt="${esc(alt)}"${loading}${priority}>`;
+  const make = w => setParam(setParam(setParam(url, 'w', w), 'q', 72), 'auto', 'format');
+  const srcset = widths.map(w => `${make(w)} ${w}w`).join(', ');
+  const src = make(widths[Math.floor(widths.length / 2)]);
+  return `<img${cls} src="${esc(src)}" srcset="${esc(srcset)}" sizes="${esc(sizes)}" alt="${esc(alt)}"${loading}${priority}>`;
+}
+
 function whatsappLink(productName, phone) {
   const whatsappPhone = phone.replace(/[^\d]/g, '');
   const normalizedPhone = whatsappPhone.startsWith('91') ? whatsappPhone : '91' + whatsappPhone;
@@ -162,20 +183,20 @@ function whatsappLink(productName, phone) {
 }
 
 function renderHome(d) {
-  return `<main><section class="hero"><div class="container hero-grid"><div><div class="eyebrow">${esc(d.home.eyebrow)}</div><h1>${esc(d.home.headline)}</h1><h2>${esc(d.home.subheadline)}</h2><p>${esc(d.home.body)}</p><div class="hero-cta"><a class="btn btn-primary" href="/products">${esc(d.home.ctaPrimary)}</a><a class="btn btn-secondary" href="/contact">${esc(d.home.ctaSecondary)}</a></div></div><div class="hero-visual"><img src="${esc(d.home.heroImage)}" alt="${esc(d.home.heroImageAlt || (d.home.headline + ' – Synnera Mattress LLP'))}" fetchpriority="high"></div></div></section></main>`;
+  return `<main><section class="hero"><div class="container hero-grid"><div><div class="eyebrow">${esc(d.home.eyebrow)}</div><h1>${esc(d.home.headline)}</h1><h2>${esc(d.home.subheadline)}</h2><p>${esc(d.home.body)}</p><div class="hero-cta"><a class="btn btn-primary" href="/products">${esc(d.home.ctaPrimary)}</a><a class="btn btn-secondary" href="/contact">${esc(d.home.ctaSecondary)}</a></div></div><div class="hero-visual">${responsiveImg(d.home.heroImage, d.home.heroImageAlt || (d.home.headline + ' – Synnera Mattress LLP'), { widths: [480, 800, 1100, 1500], sizes: '(min-width: 861px) 540px, 100vw', priority: true })}</div></div></section></main>`;
 }
 
 function renderAbout(d) {
-  return `<main>${pageIntro(d.about.eyebrow, d.about.title, d.about.body)}<section class="about"><div class="container about-grid"><div class="about-photo"><img src="${esc(d.about.image)}" alt="${esc(d.about.imageAlt || 'Synnera Mattress LLP – mattress manufacturing company in Rajkot, Gujarat')}" loading="lazy"></div><div>${d.about.stats ? `<div class="stats-grid">${d.about.stats.map(stat => `<div class="stat"><div class="stat-value">${esc(stat.value)}</div><div class="stat-label">${esc(stat.label)}</div></div>`).join('')}</div>` : ''}</div></div></section></main>`;
+  return `<main>${pageIntro(d.about.eyebrow, d.about.title, d.about.body)}<section class="about"><div class="container about-grid"><div class="about-photo">${responsiveImg(d.about.image, d.about.imageAlt || 'Synnera Mattress LLP – mattress manufacturing company in Rajkot, Gujarat', { widths: [480, 800, 1100], sizes: '(min-width: 861px) 540px, 100vw' })}</div><div>${d.about.stats ? `<div class="stats-grid">${d.about.stats.map(stat => `<div class="stat"><div class="stat-value">${esc(stat.value)}</div><div class="stat-label">${esc(stat.label)}</div></div>`).join('')}</div>` : ''}</div></div></section></main>`;
 }
 
 function renderProducts(d) {
-  const productCards = d.products.map(p => `<article class="product-card"><div class="product-image"><img src="${esc(p.image)}" alt="${esc(p.imageAlt || ('Synnera ' + p.title.charAt(0).toLowerCase() + p.title.slice(1) + ' – mattress manufacturer in Rajkot, Gujarat'))}" loading="lazy"></div><div class="product-info"><span class="product-category">${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><ul class="product-features">${(p.features || []).map(feature => `<li>${esc(feature.feature || feature)}</li>`).join('')}</ul></div><div class="product-action"><a class="btn btn-primary" href="${whatsappLink(p.title, d.brand.phone)}" rel="noopener noreferrer" target="_blank">Enquire now</a></div></article>`).join('');
+  const productCards = d.products.map(p => `<article class="product-card"><div class="product-image">${responsiveImg(p.image, p.imageAlt || ('Synnera ' + p.title.charAt(0).toLowerCase() + p.title.slice(1) + ' – mattress manufacturer in Rajkot, Gujarat'), { widths: [400, 640, 900], sizes: '(min-width: 1000px) 360px, (min-width: 640px) 50vw, 100vw' })}</div><div class="product-info"><span class="product-category">${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><ul class="product-features">${(p.features || []).map(feature => `<li>${esc(feature.feature || feature)}</li>`).join('')}</ul></div><div class="product-action"><a class="btn btn-primary" href="${whatsappLink(p.title, d.brand.phone)}" rel="noopener noreferrer" target="_blank">Enquire now</a></div></article>`).join('');
   return `<main>${pageIntro(d.productsIntro.eyebrow, d.productsIntro.title, d.productsIntro.body)}<section class="products"><div class="container"><div class="product-grid">${productCards}</div></div></section></main>`;
 }
 
 function renderManufacturing(d) {
-  return `<main>${pageIntro(d.manufacturing.eyebrow, d.manufacturing.title, d.manufacturing.body)}<section class="manufacturing"><div class="container manufacturing-grid"><div>${heading(d.manufacturing.eyebrow, d.manufacturing.title)}</div><div class="manufacturing-photo"><img src="${esc(d.manufacturing.image)}" alt="${esc(d.manufacturing.imageAlt || 'Mattress manufacturing process at Synnera, Rajkot, Gujarat')}" loading="lazy"></div></div><div class="container"><div class="steps-grid">${(d.manufacturing.steps || []).map(step => `<div class="step"><div class="step-number">${esc(step.number)}</div><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p></div>`).join('')}</div></div></section></main>`;
+  return `<main>${pageIntro(d.manufacturing.eyebrow, d.manufacturing.title, d.manufacturing.body)}<section class="manufacturing"><div class="container manufacturing-grid"><div>${heading(d.manufacturing.eyebrow, d.manufacturing.title)}</div><div class="manufacturing-photo">${responsiveImg(d.manufacturing.image, d.manufacturing.imageAlt || 'Mattress manufacturing process at Synnera, Rajkot, Gujarat', { widths: [480, 800, 1100], sizes: '(min-width: 861px) 540px, 100vw' })}</div></div><div class="container"><div class="steps-grid">${(d.manufacturing.steps || []).map(step => `<div class="step"><div class="step-number">${esc(step.number)}</div><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p></div>`).join('')}</div></div></section></main>`;
 }
 
 function renderB2b(d) {
@@ -211,7 +232,7 @@ function renderGallery(d) {
 
   const photoCards = photos.map((p, i) => `<figure class="photo-card">
       <button class="photo-open" type="button" data-index="${i}" aria-label="Open photo: ${esc(p.alt || p.caption || 'Synnera factory photo')}">
-        <img src="${esc(p.image)}" alt="${esc(p.alt || p.caption || 'Synnera mattress factory in Rajkot, Gujarat')}" loading="lazy">
+        ${responsiveImg(p.image, p.alt || p.caption || 'Synnera mattress factory in Rajkot, Gujarat', { widths: [320, 560, 800], sizes: '(min-width: 1000px) 270px, (min-width: 520px) 45vw, 100vw' })}
       </button>
       ${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ''}
     </figure>`).join('');
