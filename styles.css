@@ -73,3 +73,23 @@
 .lightbox-close{position:absolute;top:14px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:var(--white);color:var(--purple);font-size:1.8rem;line-height:1;cursor:pointer}
 
 .form-status{margin:14px 0 0;font-weight:600}.page-intro .container .btn{margin-top:8px}
+
+/* Footer columns */
+footer{margin-top:48px}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.5fr;gap:32px;padding:40px 0 24px;border-top:1px solid var(--line);color:var(--muted)}
+.footer-col{display:flex;flex-direction:column;gap:8px;font-style:normal;font-size:.95rem}
+.footer-col h3{margin:0 0 6px;font-size:1rem;color:var(--ink)}
+.footer-col a{color:var(--muted)}.footer-col a:hover{color:var(--purple);text-decoration:underline}
+.footer-col p{margin:0}.footer-brand{color:var(--ink);font-size:1.1rem}
+.footer-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 0 96px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media(max-width:860px){.footer-grid{grid-template-columns:1fr 1fr}.footer-about{grid-column:1/-1}}
+@media(max-width:520px){.footer-grid{grid-template-columns:1fr}}
+/* Floating WhatsApp / Call buttons */
+.float-contact{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;gap:12px}
+.float-btn{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.25);transition:transform .2s}
+.float-btn:hover{transform:scale(1.07)}
+.float-call{background:var(--purple)}.float-whatsapp{background:#fff}
+.float-whatsapp img{width:34px;height:34px}
+/* Blog related links */
+.blog-related{margin:32px 0 8px;padding:22px 24px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.blog-related h2{font-size:1.1rem;margin:0 0 10px}.blog-related ul{margin:0 0 18px;padding-left:20px}.blog-related li{margin:6px 0}.blog-related a{color:var(--purple);text-decoration:underline}

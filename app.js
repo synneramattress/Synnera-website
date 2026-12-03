@@ -69,7 +69,55 @@ function footer(d) {
     return `<a href="${esc(link.url)}" aria-label="${esc(link.name)}" rel="noopener noreferrer" target="_blank" title="${esc(link.name)}">${inner}</a>`;
   }).join('');
 
-  return `<footer><div class="container footer-inner"><div><strong>${esc(d.brand.name)}</strong> · ${esc(d.footer.note)}</div><div>${esc(d.footer.copyright)}</div>${socialLinks ? `<div class="footer-socials">${socialLinks}</div>` : ''}</div></footer>`;
+  const b = d.brand;
+  const phoneDigits = String(b.phone || '').replace(/[^\d]/g, '');
+  const telHref = phoneDigits ? '+' + (phoneDigits.startsWith('91') ? phoneDigits : '91' + phoneDigits) : '';
+  const hours = b.hours || 'Mon–Sun 9 am – 6 pm (Wednesday closed)';
+
+  return `<footer><div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-about">
+        <strong class="footer-brand">${esc(b.legalName || b.name)}</strong>
+        <p>${esc(d.footer.note)}</p>
+        <p>Pocket spring, memory foam, orthopedic, latex and hotel mattresses. OEM and private label manufacturing from Rajkot, Gujarat.</p>
+      </div>
+      <nav class="footer-col" aria-label="Products and services">
+        <h3>Products</h3>
+        <a href="/products.html">All Mattresses</a>
+        <a href="/hotel-mattresses.html">Hotel Mattresses</a>
+        <a href="/b2b.html">OEM &amp; Private Label</a>
+        <a href="/manufacturing.html">Manufacturing</a>
+      </nav>
+      <nav class="footer-col" aria-label="Company">
+        <h3>Company</h3>
+        <a href="/about.html">About Synnera</a>
+        <a href="/why-synnera.html">Why Synnera</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/contact.html">Contact</a>
+      </nav>
+      <address class="footer-col footer-contact">
+        <h3>Visit or call us</h3>
+        <span>${esc(b.address)}</span>
+        ${telHref ? `<a href="tel:${telHref}">${esc('+91 ' + phoneDigits.replace(/^91/, ''))}</a>` : ''}
+        ${b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ''}
+        <span>${esc(hours)}</span>
+      </address>
+    </div>
+    <div class="footer-bottom"><div>${esc(d.footer.copyright)}</div>${socialLinks ? `<div class="footer-socials">${socialLinks}</div>` : ''}</div>
+  </div></footer>${floatingContact(d)}`;
+}
+
+/* #24 floating WhatsApp + Call buttons (shown on every page) */
+function floatingContact(d) {
+  const digits = String(d.brand.phone || '').replace(/[^\d]/g, '');
+  if (!digits) return '';
+  const full = digits.startsWith('91') ? digits : '91' + digits;
+  const msg = encodeURIComponent('Hello Synnera Mattress LLP, I would like to enquire about your mattresses. Please share details and pricing.');
+  return `<div class="float-contact" aria-label="Quick contact">
+    <a class="float-btn float-call" href="tel:+${full}" aria-label="Call Synnera"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></a>
+    <a class="float-btn float-whatsapp" href="https://wa.me/${full}?text=${msg}" aria-label="Chat on WhatsApp" rel="noopener noreferrer" target="_blank"><img src="/assets/uploads/whatsapp.png" width="34" height="34" alt="" loading="lazy"></a>
+  </div>`;
 }
 
 function heading(eyebrow, title, body = '') {
@@ -114,20 +162,20 @@ function whatsappLink(productName, phone) {
 }
 
 function renderHome(d) {
-  return `<main><section class="hero"><div class="container hero-grid"><div><div class="eyebrow">${esc(d.home.eyebrow)}</div><h1>${esc(d.home.headline)}</h1><h2>${esc(d.home.subheadline)}</h2><p>${esc(d.home.body)}</p><div class="hero-cta"><a class="btn btn-primary" href="/products.html">${esc(d.home.ctaPrimary)}</a><a class="btn btn-secondary" href="/contact.html">${esc(d.home.ctaSecondary)}</a></div></div><div class="hero-visual"><img src="${esc(d.home.heroImage)}" alt="${esc(d.home.headline + ' – Synnera Mattress LLP')}" fetchpriority="high"></div></div></section></main>`;
+  return `<main><section class="hero"><div class="container hero-grid"><div><div class="eyebrow">${esc(d.home.eyebrow)}</div><h1>${esc(d.home.headline)}</h1><h2>${esc(d.home.subheadline)}</h2><p>${esc(d.home.body)}</p><div class="hero-cta"><a class="btn btn-primary" href="/products.html">${esc(d.home.ctaPrimary)}</a><a class="btn btn-secondary" href="/contact.html">${esc(d.home.ctaSecondary)}</a></div></div><div class="hero-visual"><img src="${esc(d.home.heroImage)}" alt="${esc(d.home.heroImageAlt || (d.home.headline + ' – Synnera Mattress LLP'))}" fetchpriority="high"></div></div></section></main>`;
 }
 
 function renderAbout(d) {
-  return `<main>${pageIntro(d.about.eyebrow, d.about.title, d.about.body)}<section class="about"><div class="container about-grid"><div class="about-photo"><img src="${esc(d.about.image)}" alt="Synnera Mattress LLP – mattress manufacturing company in Rajkot, Gujarat" loading="lazy"></div><div>${d.about.stats ? `<div class="stats-grid">${d.about.stats.map(stat => `<div class="stat"><div class="stat-value">${esc(stat.value)}</div><div class="stat-label">${esc(stat.label)}</div></div>`).join('')}</div>` : ''}</div></div></section></main>`;
+  return `<main>${pageIntro(d.about.eyebrow, d.about.title, d.about.body)}<section class="about"><div class="container about-grid"><div class="about-photo"><img src="${esc(d.about.image)}" alt="${esc(d.about.imageAlt || 'Synnera Mattress LLP – mattress manufacturing company in Rajkot, Gujarat')}" loading="lazy"></div><div>${d.about.stats ? `<div class="stats-grid">${d.about.stats.map(stat => `<div class="stat"><div class="stat-value">${esc(stat.value)}</div><div class="stat-label">${esc(stat.label)}</div></div>`).join('')}</div>` : ''}</div></div></section></main>`;
 }
 
 function renderProducts(d) {
-  const productCards = d.products.map(p => `<article class="product-card"><div class="product-image"><img src="${esc(p.image)}" alt="${esc('Synnera ' + p.title.charAt(0).toLowerCase() + p.title.slice(1) + ' – mattress manufacturer in Rajkot, Gujarat')}" loading="lazy"></div><div class="product-info"><span class="product-category">${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><ul class="product-features">${(p.features || []).map(feature => `<li>${esc(feature.feature || feature)}</li>`).join('')}</ul></div><div class="product-action"><a class="btn btn-primary" href="${whatsappLink(p.title, d.brand.phone)}" rel="noopener noreferrer" target="_blank">Enquire now</a></div></article>`).join('');
+  const productCards = d.products.map(p => `<article class="product-card"><div class="product-image"><img src="${esc(p.image)}" alt="${esc(p.imageAlt || ('Synnera ' + p.title.charAt(0).toLowerCase() + p.title.slice(1) + ' – mattress manufacturer in Rajkot, Gujarat'))}" loading="lazy"></div><div class="product-info"><span class="product-category">${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><ul class="product-features">${(p.features || []).map(feature => `<li>${esc(feature.feature || feature)}</li>`).join('')}</ul></div><div class="product-action"><a class="btn btn-primary" href="${whatsappLink(p.title, d.brand.phone)}" rel="noopener noreferrer" target="_blank">Enquire now</a></div></article>`).join('');
   return `<main>${pageIntro(d.productsIntro.eyebrow, d.productsIntro.title, d.productsIntro.body)}<section class="products"><div class="container"><div class="product-grid">${productCards}</div></div></section></main>`;
 }
 
 function renderManufacturing(d) {
-  return `<main>${pageIntro(d.manufacturing.eyebrow, d.manufacturing.title, d.manufacturing.body)}<section class="manufacturing"><div class="container manufacturing-grid"><div>${heading(d.manufacturing.eyebrow, d.manufacturing.title)}</div><div class="manufacturing-photo"><img src="${esc(d.manufacturing.image)}" alt="Mattress manufacturing process at Synnera, Rajkot, Gujarat" loading="lazy"></div></div><div class="container"><div class="steps-grid">${(d.manufacturing.steps || []).map(step => `<div class="step"><div class="step-number">${esc(step.number)}</div><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p></div>`).join('')}</div></div></section></main>`;
+  return `<main>${pageIntro(d.manufacturing.eyebrow, d.manufacturing.title, d.manufacturing.body)}<section class="manufacturing"><div class="container manufacturing-grid"><div>${heading(d.manufacturing.eyebrow, d.manufacturing.title)}</div><div class="manufacturing-photo"><img src="${esc(d.manufacturing.image)}" alt="${esc(d.manufacturing.imageAlt || 'Mattress manufacturing process at Synnera, Rajkot, Gujarat')}" loading="lazy"></div></div><div class="container"><div class="steps-grid">${(d.manufacturing.steps || []).map(step => `<div class="step"><div class="step-number">${esc(step.number)}</div><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p></div>`).join('')}</div></div></section></main>`;
 }
 
 function renderB2b(d) {
@@ -313,7 +361,7 @@ function renderBlogList(d, posts) {
   </main>`;
 }
 
-function renderBlogPost(d, post) {
+function renderBlogPost(d, post, allPosts) {
   if (!post) {
     return `<main><section class="page-intro"><div class="container"><div class="section-head"><h1>Article not found</h1><p><a href="/blog.html">Return to Blog</a></p></div></div></section></main>`;
   }
@@ -336,6 +384,16 @@ function renderBlogPost(d, post) {
             <strong>Written by ${esc(post.author || 'Synnera Mattress LLP')}</strong>
             <p>Synnera Mattress LLP is a mattress manufacturer based in Rajkot, Gujarat, India, specialising in orthopedic, pocket spring, memory foam and hotel mattresses.</p>
           </div>
+          <div class="blog-related">
+            <h2>Explore Synnera mattresses</h2>
+            <ul>
+              <li><a href="/products.html">Pocket spring, memory foam and orthopedic mattresses</a></li>
+              <li><a href="/hotel-mattresses.html">Hotel and hospitality mattresses</a></li>
+              <li><a href="/b2b.html">OEM and private label mattress manufacturing</a></li>
+              <li><a href="/manufacturing.html">Our Rajkot mattress factory</a></li>
+            </ul>
+            ${(allPosts || []).filter(p => p.slug !== post.slug).length ? `<h2>More from the Synnera blog</h2><ul>${(allPosts || []).filter(p => p.slug !== post.slug).slice(0, 3).map(p => `<li><a href="/blog/${esc(p.slug)}.html">${esc(p.title)}</a></li>`).join('')}</ul>` : ''}
+          </div>
           <div class="blog-cta-bottom">
             <a class="btn btn-whatsapp" href="${whatsappLink('Orthopedic Mattress', d.brand.phone)}" rel="noopener noreferrer" target="_blank">💬 Enquire on WhatsApp</a>
             <a class="btn btn-primary" href="/contact.html">Contact Us</a>
@@ -356,7 +414,7 @@ async function render(d) {
     const posts = await loadBlogPosts();
     if (isBlogPost) {
       const post = posts.find(p => p.slug === blogSlug);
-      content = renderBlogPost(d, post);
+      content = renderBlogPost(d, post, posts);
       if (post) setJsonLd('ld-article', articleSchema(post));
     } else {
       content = renderBlogList(d, posts);
