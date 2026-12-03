@@ -75,6 +75,8 @@ function inject(source, rendered) {
   const appRe = /<div id="app">[\s\S]*<\/div>(\s*)<script src="\/app\.js">/;
   if (!appRe.test(source)) return null;
   let out = source.replace(appRe, (m, ws) => '<div id="app">' + rendered.html + '</div>' + ws + '<script src="/app.js">');
+  // Analytics (GA4 + cookie notice) on every page
+  if (!out.includes('/analytics.js')) out = out.replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n  <script src="/analytics.js" defer></script>');
 
   // Preload the main (LCP) image so browsers start downloading it before app.js runs
   out = out.replace(/\s*<link rel="preload" as="image" id="lcp-preload"[^>]*>/, '');

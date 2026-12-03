@@ -109,3 +109,8 @@ footer{margin-top:48px}
 .spec-table{width:100%;border-collapse:collapse;margin:0 0 8px}.spec-table th,.spec-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}.spec-table th{width:42%;color:var(--ink)}
 .product-card h3 a{color:inherit}
 @media(max-width:860px){.product-detail-grid{grid-template-columns:1fr}.related-list{columns:1}}
+
+/* Cookie notice */
+.consent-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;max-width:560px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.consent-banner p{margin:0;flex:1 1 260px;font-size:.92rem;color:var(--ink)}
+.consent-actions{display:flex;gap:8px}.consent-actions .btn{padding:9px 16px;font-size:.92rem}

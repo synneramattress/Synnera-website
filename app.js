@@ -636,6 +636,7 @@ async function render(d) {
         const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         contactForm.reset();
+        if (window.gtag) window.gtag('event', 'generate_lead', { form_name: 'contact', page_path: location.pathname });
         status.textContent = contactForm.dataset.success;
         status.style.color = '#1a7f37';
       } catch (err) {
