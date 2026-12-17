@@ -12,6 +12,15 @@
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
 
+# Allow Ajmeri Community to read the public website content feed.
+# site.json contains public marketing content only; CMS/admin access remains protected.
+[[headers]]
+  for = "/content/site.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, OPTIONS"
+    Cache-Control = "public, max-age=300, stale-while-revalidate=600"
+
 # Keep the CMS and form-thanks page out of search results
 [[headers]]
   for = "/admin/*"
