@@ -95,8 +95,18 @@ collections:
                 name: "features"
                 widget: "list"
                 field: {label: "Feature", name: "feature", widget: "string"}
-              - {label: "Product Image", name: "image", widget: "image"}
+              - {label: "Product Image", name: "image", widget: "image", hint: "Square 1200x1200. Upload, or insert an ImageKit link from URL"}
               - {label: "Product Image Alt Text", name: "imageAlt", widget: "string", required: false, hint: "e.g. Synnera pocket spring mattress made in Rajkot"}
+              - label: "More Product Images"
+                name: "gallery"
+                widget: "list"
+                required: false
+                max: 9
+                hint: "Up to 9 extra square photos (10 with the main image)"
+                field: {label: "Image", name: "image", widget: "image"}
+              - {label: "Video 1 Link", name: "video1", widget: "string", required: false, hint: "Paste an ImageKit MP4 link (square video)"}
+              - {label: "Video 2 Link", name: "video2", widget: "string", required: false, hint: "Paste an ImageKit MP4 link (square video)"}
+              - {label: "Video 3 Link", name: "video3", widget: "string", required: false, hint: "Paste an ImageKit MP4 link (square video)"}
               - {label: "Page URL Slug", name: "slug", widget: "string", required: false, hint: "Optional. Leave empty to use the product name, e.g. pocket-spring-mattresses"}
               - {label: "Detailed Description", name: "details", widget: "text", required: false, hint: "Shown on the product page. Separate paragraphs with a blank line."}
               - label: "Specifications"
