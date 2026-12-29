@@ -314,6 +314,30 @@ function productBreadcrumb(p) {
   };
 }
 
+// Square media box: 1 image + up to 3 videos (ImageKit or uploaded file links)
+function productMedia(p, alt) {
+  const videos = [p.video1, p.video2, p.video3].map(v => String(v || '').trim()).filter(v => /^(https:\/\/|\/assets\/)/.test(v));
+  const photos = [p.image].concat((p.gallery || []).map(g => (g && g.image) || g)).filter(x => typeof x === 'string' && x.trim()).slice(0, 10);
+  const opts = { widths: [480, 800, 1100], sizes: '(min-width: 861px) 540px, 100vw' };
+  const slides = photos.map((src, i) => responsiveImg(src, i ? alt + ' - photo ' + (i + 1) : alt, { ...opts, priority: i === 0 }))
+    .concat(videos.map(v => `<video src="${esc(v)}" controls playsinline preload="none"></video>`));
+  const labels = photos.map((_, i) => 'Photo ' + (i + 1)).concat(videos.map((_, i) => '▶ Video ' + (i + 1)));
+  const tabs = slides.length > 1 ? `<div class="media-tabs">${labels.map((t, i) => `<button type="button"${i ? '' : ' class="active"'} aria-pressed="${!i}" data-media="${i}">${t}</button>`).join('')}</div>` : '';
+  return `<div class="product-media"><div class="media-stage">${slides.map((x, i) => `<div class="media-slide"${i ? ' hidden' : ''}>${x}</div>`).join('')}</div>${tabs}</div>`;
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-media]');
+  if (!btn) return;
+  const box = btn.closest('.product-media');
+  const index = Number(btn.dataset.media);
+  box.querySelectorAll('.media-slide').forEach((slide, i) => {
+    slide.hidden = i !== index;
+    const video = slide.querySelector('video');
+    if (video) { if (i === index) video.play().catch(() => {}); else video.pause(); }
+  });
+  box.querySelectorAll('[data-media]').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+});
+
 function renderProductDetail(d, p) {
   if (!p) {
     return `<main><section class="page-intro"><div class="container"><div class="section-head"><h1 class="page-title">Product not found</h1><p><a href="/products">See all Synnera mattresses</a></p></div></div></section></main>`;
@@ -325,7 +349,7 @@ function renderProductDetail(d, p) {
   const others = d.products.filter(x => productSlug(x) !== productSlug(p));
   return `<main>${pageIntro(p.category + ' range', productH1(p), p.description)}
   <section class="product-detail"><div class="container product-detail-grid">
-    <div class="product-detail-image">${responsiveImg(p.image, alt, { widths: [480, 800, 1100], sizes: '(min-width: 861px) 540px, 100vw', priority: true })}</div>
+    ${productMedia(p, alt)}
     <div>
       <h2>Key features</h2>
       <ul class="product-features">${c.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>

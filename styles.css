@@ -114,3 +114,14 @@ footer{margin-top:48px}
 .consent-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;max-width:560px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .consent-banner p{margin:0;flex:1 1 260px;font-size:.92rem;color:var(--ink)}
 .consent-actions{display:flex;gap:8px}.consent-actions .btn{padding:9px 16px;font-size:.92rem}
+
+/* Product media box (1:1) */
+.product-media{min-width:0}
+.media-stage{aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:var(--line)}
+.media-slide,.media-slide img,.media-slide video{display:block;width:100%;height:100%}
+.media-slide[hidden]{display:none}
+.media-slide img{object-fit:cover}
+.media-slide video{object-fit:contain;background:#000}
+.media-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:10px}
+.media-tabs button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.media-tabs button.active{border:2px solid var(--purple);font-weight:700}
