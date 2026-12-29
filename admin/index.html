@@ -9,5 +9,41 @@
 </head>
 <body>
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script>
+  const Upload = createClass({
+    getInitialState() { return { status: '' }; },
+    async upload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      this.setState({ status: 'Uploading… please wait' });
+      try {
+        const user = window.netlifyIdentity.currentUser();
+        if (!user) throw new Error('Please log in again');
+        const auth = await fetch('/.netlify/functions/imagekit-auth', { headers: { Authorization: 'Bearer ' + await user.jwt() } });
+        if (!auth.ok) throw new Error(await auth.text());
+        const data = new FormData();
+        Object.entries(await auth.json()).forEach(([k, v]) => data.append(k, v));
+        data.append('file', file);
+        data.append('fileName', file.name);
+        data.append('folder', '/synnera');
+        const res = await fetch('https://upload.imagekit.io/api/v1/files/upload', { method: 'POST', body: data });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.message);
+        this.props.onChange(out.url);
+        this.setState({ status: 'Uploaded ✓ Now press Publish' });
+      } catch (err) { this.setState({ status: 'Upload failed: ' + err.message }); }
+    },
+    render() {
+      const url = this.props.value || '';
+      const video = this.props.field.get('media') === 'video';
+      return h('div', { id: this.props.forID, className: this.props.classNameWrapper },
+        url ? h(video ? 'video' : 'img', { src: url, controls: video, style: { maxWidth: '200px', display: 'block', marginBottom: '8px' } }) : null,
+        h('input', { type: 'file', accept: video ? 'video/mp4' : 'image/*', onChange: this.upload }),
+        h('p', {}, this.state.status),
+        url ? h('button', { type: 'button', onClick: () => this.props.onChange('') }, 'Remove') : null);
+    }
+  });
+  CMS.registerWidget('imagekit', Upload);
+  </script>
 </body>
 </html>
