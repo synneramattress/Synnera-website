@@ -314,29 +314,91 @@ function productBreadcrumb(p) {
   };
 }
 
-// Square media box: 1 image + up to 3 videos (ImageKit or uploaded file links)
+// Product media box: swipe, thumbnails, full screen with zoom (up to 10 photos + 3 videos)
 function productMedia(p, alt) {
-  const videos = [p.video1, p.video2, p.video3].map(v => String(v || '').trim()).filter(v => /^(https:\/\/|\/assets\/)/.test(v));
-  const photos = [p.image].concat((p.gallery || []).map(g => (g && g.image) || g)).filter(x => typeof x === 'string' && x.trim()).slice(0, 10);
-  const opts = { widths: [480, 800, 1100], sizes: '(min-width: 861px) 540px, 100vw' };
-  const slides = photos.map((src, i) => responsiveImg(src, i ? alt + ' - photo ' + (i + 1) : alt, { ...opts, priority: i === 0 }))
-    .concat(videos.map(v => `<video src="${esc(v)}" controls playsinline preload="none"></video>`));
-  const labels = photos.map((_, i) => 'Photo ' + (i + 1)).concat(videos.map((_, i) => '▶ Video ' + (i + 1)));
-  const tabs = slides.length > 1 ? `<div class="media-tabs">${labels.map((t, i) => `<button type="button"${i ? '' : ' class="active"'} aria-pressed="${!i}" data-media="${i}">${t}</button>`).join('')}</div>` : '';
-  return `<div class="product-media"><div class="media-stage">${slides.map((x, i) => `<div class="media-slide"${i ? ' hidden' : ''}>${x}</div>`).join('')}</div>${tabs}</div>`;
+  const ok = x => typeof x === 'string' && /^(https:\/\/|\/?assets\/)/.test(x.trim());
+  const photos = [p.image].concat((p.gallery || []).map(g => (g && g.image) || g)).filter(ok).slice(0, 10);
+  const items = photos.map(src => ({ src })).concat([p.video1, p.video2, p.video3].filter(ok).map(src => ({ src, video: true })));
+  const thumb = src => src.includes('ik.imagekit.io') && !src.includes('?') ? src + '?tr=w-150,h-150' : src;
+  const slides = items.map((m, i) => `<div class="media-slide">${m.video ? `<video src="${esc(m.src)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(m.src)}" alt="${esc(alt)}" data-zoom="${i}"${i ? ' loading="lazy"' : ''}>`}</div>`).join('');
+  const thumbs = items.length > 1 ? `<div class="media-thumbs">${items.map((m, i) => `<button type="button" data-media="${i}" aria-label="${m.video ? 'Video' : 'Photo'} ${i + 1}"${i ? '' : ' class="active"'}>${m.video ? '▶' : `<img src="${esc(thumb(m.src))}" alt="" loading="lazy">`}</button>`).join('')}</div>` : '';
+  return `<div class="product-media"><div class="media-stage">${slides}</div>${thumbs}</div>`;
 }
+
+function openViewer(box, start) {
+  const items = [...box.querySelectorAll('.media-slide > *')].map(el => ({ src: el.getAttribute('src'), video: el.tagName === 'VIDEO' }));
+  box.querySelectorAll('video').forEach(v => v.pause());
+  const view = document.createElement('div');
+  view.className = 'viewer';
+  view.innerHTML = '<div class="viewer-stage"></div><button type="button" class="viewer-close" aria-label="Close">✕</button><button type="button" class="viewer-prev" aria-label="Previous">‹</button><button type="button" class="viewer-next" aria-label="Next">›</button><div class="viewer-count notranslate"></div>';
+  document.body.appendChild(view);
+  document.body.style.overflow = 'hidden';
+  const stage = view.firstChild;
+  let index = start, el, scale = 1, x = 0, y = 0, lastTap = 0, gap = 0, down = null, pinched = false;
+  const points = new Map();
+  const apply = () => {
+    const maxX = stage.clientWidth * (scale - 1) / 2, maxY = stage.clientHeight * (scale - 1) / 2;
+    x = Math.max(-maxX, Math.min(maxX, x)); y = Math.max(-maxY, Math.min(maxY, y));
+    el.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+  };
+  const show = i => {
+    index = (i + items.length) % items.length;
+    const m = items[index];
+    el = document.createElement(m.video ? 'video' : 'img');
+    el.src = m.src; el.draggable = false;
+    if (m.video) { el.controls = true; el.playsInline = true; }
+    stage.replaceChildren(el);
+    scale = 1; x = 0; y = 0;
+    view.querySelector('.viewer-count').textContent = `${index + 1} / ${items.length}`;
+  };
+  const distance = () => { const [a, b] = [...points.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  stage.onpointerdown = e => {
+    points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (points.size === 1) { down = { x: e.clientX, y: e.clientY }; pinched = false; }
+    if (points.size === 2) { gap = distance(); pinched = true; }
+  };
+  stage.onpointermove = e => {
+    const old = points.get(e.pointerId);
+    if (!old) return;
+    points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (items[index].video) return;
+    if (points.size === 2) { const now = distance(); scale = Math.max(1, Math.min(4, scale * now / (gap || now))); gap = now; apply(); }
+    else if (scale > 1) { x += e.clientX - old.x; y += e.clientY - old.y; apply(); }
+  };
+  stage.onpointerup = e => {
+    points.delete(e.pointerId);
+    if (points.size || pinched || !down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (scale === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) return show(index + (dx < 0 ? 1 : -1));
+    if (items[index].video || Math.hypot(dx, dy) > 10) return;
+    if (Date.now() - lastTap < 300) { scale = scale > 1 ? 1 : 2.5; x = 0; y = 0; apply(); lastTap = 0; }
+    else lastTap = Date.now();
+  };
+  stage.onpointercancel = e => points.delete(e.pointerId);
+  const close = () => { view.remove(); document.body.style.overflow = ''; window.removeEventListener('popstate', close); };
+  history.pushState({ viewer: true }, '');
+  window.addEventListener('popstate', close);
+  view.querySelector('.viewer-close').onclick = () => history.back();
+  view.querySelector('.viewer-prev').onclick = () => show(index - 1);
+  view.querySelector('.viewer-next').onclick = () => show(index + 1);
+  show(start);
+}
+
 document.addEventListener('click', e => {
+  const zoom = e.target.closest('[data-zoom]');
+  if (zoom) return openViewer(zoom.closest('.product-media'), Number(zoom.dataset.zoom));
   const btn = e.target.closest('[data-media]');
   if (!btn) return;
-  const box = btn.closest('.product-media');
-  const index = Number(btn.dataset.media);
-  box.querySelectorAll('.media-slide').forEach((slide, i) => {
-    slide.hidden = i !== index;
-    const video = slide.querySelector('video');
-    if (video) { if (i === index) video.play().catch(() => {}); else video.pause(); }
-  });
-  box.querySelectorAll('[data-media]').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+  const stage = btn.closest('.product-media').querySelector('.media-stage');
+  stage.scrollTo({ left: stage.clientWidth * Number(btn.dataset.media), behavior: 'smooth' });
 });
+document.addEventListener('scroll', e => {
+  const stage = e.target;
+  if (!stage.classList || !stage.classList.contains('media-stage')) return;
+  const i = Math.round(stage.scrollLeft / stage.clientWidth);
+  stage.parentNode.querySelectorAll('[data-media]').forEach((b, n) => b.classList.toggle('active', n === i));
+  stage.querySelectorAll('video').forEach(v => { if (v.parentNode !== stage.children[i]) v.pause(); });
+}, true);
 
 function renderProductDetail(d, p) {
   if (!p) {
