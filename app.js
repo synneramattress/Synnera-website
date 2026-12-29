@@ -703,3 +703,50 @@ loadSite().then(render).catch(err => {
   document.getElementById('app').innerHTML = '<div class="error"><h1>Synnera</h1><p>The website content could not be loaded. Please check that <code>content/site.json</code> exists.</p></div>';
   console.error(err);
 });
+
+/* ---------- English / Gujarati switch. Translations: content/gujarati.json ---------- */
+(() => {
+  let lang = 'en';
+  try { lang = localStorage.getItem('lang') || 'en'; } catch {}
+  if (typeof window === 'undefined' || !document.body || !document.createTreeWalker) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'lang-switch notranslate';
+  button.textContent = lang === 'gu' ? 'English' : 'ગુજરાતી';
+  button.onclick = () => {
+    try { localStorage.setItem('lang', lang === 'gu' ? 'en' : 'gu'); } catch {}
+    // Clear Google's translation cookie so English comes back
+    ['', '; domain=.' + location.hostname.replace(/^www\./, '')].forEach(d => { document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT' + d; });
+    location.reload();
+  };
+  document.body.appendChild(button);
+  if (lang !== 'gu') return;
+  // Full-page Gujarati: our own wording first, Google Translate for everything else
+  document.cookie = 'googtrans=/en/gu; path=/';
+  const loadGoogle = () => {
+    const holder = document.createElement('div');
+    holder.id = 'google_translate_element';
+    holder.hidden = true;
+    document.body.appendChild(holder);
+    window.googleTranslateElementInit = () => new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'gu', autoDisplay: false }, holder.id);
+    const script = document.createElement('script');
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    document.body.appendChild(script);
+  };
+  fetch('/content/gujarati.json').then(r => r.json()).catch(() => ({})).then(words => {
+    const translate = () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const key = node.nodeValue.trim();
+        let value = node.nodeValue;
+        if (words[key]) value = value.replace(key, words[key]);
+        if (!value.includes('@') && !value.includes('www.')) value = value.replace(/Synnera/g, 'સિનેરા');
+        if (value !== node.nodeValue) node.nodeValue = value;
+      }
+    };
+    translate();
+    new MutationObserver(translate).observe(document.body, { childList: true, subtree: true });
+    loadGoogle();
+  });
+})();
